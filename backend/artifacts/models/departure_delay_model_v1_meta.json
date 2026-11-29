@@ -1,0 +1,43 @@
+{
+  "model_name": "Departure Delay Predictor",
+  "algorithm": "XGBoost Regressor",
+  "target": "departure_delay_minutes",
+  "version": "v1.0.0",
+  "is_synthetic_demo": true,
+  "disclaimer": "Trained on synthetic demonstration data. Not real railway telemetry.",
+  "metrics": {
+    "baseline": {
+      "mae": 5.134,
+      "rmse": 6.778,
+      "r2": -0.08
+    },
+    "random_forest": {
+      "mae": 1.956,
+      "rmse": 2.616,
+      "r2": 0.839
+    },
+    "xgboost": {
+      "mae": 1.931,
+      "rmse": 2.583,
+      "r2": 0.843
+    }
+  },
+  "features": {
+    "categorical": [
+      "train_type",
+      "station_code",
+      "train_number"
+    ],
+    "numerical": [
+      "hour",
+      "day_of_week",
+      "is_weekend",
+      "is_peak",
+      "temperature_c",
+      "rainfall_mm",
+      "is_wet_rail",
+      "signal_hold",
+      "prior_delay_minutes"
+    ]
+  }
+}

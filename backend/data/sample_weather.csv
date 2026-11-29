@@ -1,0 +1,8 @@
+# SYNTHETIC DEMO DATASET - CORRIDOR WEATHER TELEMETRY
+station_code,temperature_c,rainfall_mm,humidity_pct,wind_speed_kmh,condition_text,source_provider
+MAS,31.2,0.0,68.0,14.5,Clear Sky,IMD_DEMO
+MS,31.0,0.0,70.0,12.0,Partly Cloudy,IMD_DEMO
+TBM,29.4,4.5,82.0,18.0,Light Rain / Wet Rail,IMD_DEMO
+CGL,28.0,16.2,90.0,22.0,Heavy Rain / Wet Rail,IMD_DEMO
+AJJ,32.0,0.0,60.0,10.0,Clear,IMD_DEMO
+KPD,33.5,0.0,55.0,8.0,Sunny,IMD_DEMO

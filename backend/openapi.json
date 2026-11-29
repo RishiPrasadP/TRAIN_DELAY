@@ -1,0 +1,4128 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RailPulse AI \u2014 Railway Delay Prediction API",
+    "description": "\n# RailPulse AI Backend API\nProduction-grade railway delay forecasting and passenger intelligence engine for Southern Railway.\n\n## Key Capabilities:\n- **Authentication**: JWT-based authentication with bcrypt hashing and RBAC (`passenger`, `admin`, `operator`).\n- **Telemetry & Schedules**: Full CRUD for trains, stations, station schedules, and corridor route search.\n- **Machine Learning**: Random Forest and XGBoost regression endpoints for arrival and departure delay forecasting.\n- **Alert Subscriptions**: Real-time passenger notifications with background evaluation against incoming telemetry.\n- **Data Ingestion**: Multi-format CSV ingestion pipeline with row error tracking and duplicate detection.\n    ",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Health & Status"
+        ],
+        "summary": "Service health check",
+        "description": "Verify application uptime and environment status.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "tags": [
+          "Health & Status"
+        ],
+        "summary": "Readiness check for database and ML models",
+        "description": "Comprehensive readiness probe verifying PostgreSQL connectivity and loaded ML models.",
+        "operationId": "readiness_check_api_v1_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/status": {
+      "get": {
+        "tags": [
+          "Health & Status"
+        ],
+        "summary": "Check external integration adapters status",
+        "description": "Report status of external weather and railway provider adapters.",
+        "operationId": "integrations_status_api_v1_integrations_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication & Passengers"
+        ],
+        "summary": "Register a new passenger account",
+        "description": "Register a new user account with email, full name, and secure password.",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication & Passengers"
+        ],
+        "summary": "Login with email and password",
+        "description": "Authenticate with email and password to receive a JWT access token.",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "tags": [
+          "Authentication & Passengers"
+        ],
+        "summary": "OAuth2 standard token endpoint (for Swagger UI)",
+        "description": "OAuth2 compatible token login, accepts username (email) and password form fields.",
+        "operationId": "login_oauth2_api_v1_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_oauth2_api_v1_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication & Passengers"
+        ],
+        "summary": "Get current logged in user profile",
+        "description": "Return the profile data for the authenticated user.",
+        "operationId": "get_me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/trains": {
+      "get": {
+        "tags": [
+          "Trains & Telemetry"
+        ],
+        "summary": "List all monitored trains with optional filters",
+        "description": "Retrieve all trains matching search and filtering parameters with pagination.",
+        "operationId": "list_trains_api_v1_trains_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search by train number or name",
+              "title": "Search"
+            },
+            "description": "Search by train number or name"
+          },
+          {
+            "name": "station",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by station junction code (e.g. MAS, MS, TBM, CGL)",
+              "title": "Station"
+            },
+            "description": "Filter by station junction code (e.g. MAS, MS, TBM, CGL)"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by delay status (On-Time, Delayed, Severely Delayed)",
+              "title": "Status"
+            },
+            "description": "Filter by delay status (On-Time, Delayed, Severely Delayed)"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by train type (Superfast Express, Vande Bharat, Suburban EMU, Mail / Express)",
+              "title": "Type"
+            },
+            "description": "Filter by train type (Superfast Express, Vande Bharat, Suburban EMU, Mail / Express)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrainOut"
+                  },
+                  "title": "Response List Trains Api V1 Trains Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Trains & Telemetry"
+        ],
+        "summary": "Create a new train (Admin only)",
+        "description": "Admin-only endpoint to register a new train in the railway system.",
+        "operationId": "create_train_api_v1_trains_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trains/{train_number}": {
+      "get": {
+        "tags": [
+          "Trains & Telemetry"
+        ],
+        "summary": "Get full train details, timeline, and current section block",
+        "description": "Fetch complete train metadata, route stops, bottleneck analysis, and current corridor position.",
+        "operationId": "get_train_api_v1_trains__train_number__get",
+        "parameters": [
+          {
+            "name": "train_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Trains & Telemetry"
+        ],
+        "summary": "Update an existing train (Admin only)",
+        "description": "Admin-only endpoint to update an existing train's specifications or route.",
+        "operationId": "update_train_api_v1_trains__train_number__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "train_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations": {
+      "get": {
+        "tags": [
+          "Stations & Corridor Nodes"
+        ],
+        "summary": "List all stations with optional division filter",
+        "description": "List all railway stations and junction hubs across the corridor.",
+        "operationId": "list_stations_api_v1_stations_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search by station code or name",
+              "title": "Search"
+            },
+            "description": "Search by station code or name"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by railway division (e.g. MAS)",
+              "title": "Division"
+            },
+            "description": "Filter by railway division (e.g. MAS)"
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by railway zone (e.g. SR)",
+              "title": "Zone"
+            },
+            "description": "Filter by railway zone (e.g. SR)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StationOut"
+                  },
+                  "title": "Response List Stations Api V1 Stations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Stations & Corridor Nodes"
+        ],
+        "summary": "Create a new station (Admin only)",
+        "description": "Admin-only endpoint to register a new railway station.",
+        "operationId": "create_station_api_v1_stations_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/train/{train_number}": {
+      "get": {
+        "tags": [
+          "Schedules & Timetables"
+        ],
+        "summary": "Get timetable schedule for a train",
+        "description": "Retrieve the ordered station-by-station schedule for a given train number.",
+        "operationId": "get_train_schedule_api_v1_schedules_train__train_number__get",
+        "parameters": [
+          {
+            "name": "train_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleItemOut"
+                  },
+                  "title": "Response Get Train Schedule Api V1 Schedules Train  Train Number  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules": {
+      "post": {
+        "tags": [
+          "Schedules & Timetables"
+        ],
+        "summary": "Create a new schedule stop (Admin only)",
+        "description": "Admin-only endpoint to add a stop to a train's timetable.",
+        "operationId": "create_schedule_api_v1_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}": {
+      "put": {
+        "tags": [
+          "Schedules & Timetables"
+        ],
+        "summary": "Update a schedule stop (Admin only)",
+        "description": "Admin-only endpoint to update a train's stop timings.",
+        "operationId": "update_schedule_api_v1_schedules__id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Schedules & Timetables"
+        ],
+        "summary": "Delete a schedule stop (Admin only)",
+        "description": "Admin-only endpoint to remove a stop from a train's timetable.",
+        "operationId": "delete_schedule_api_v1_schedules__id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/search": {
+      "get": {
+        "tags": [
+          "Routes & Network Search"
+        ],
+        "summary": "Search trains between two stations",
+        "description": "Find all scheduled train services connecting an origin and destination station.",
+        "operationId": "search_routes_api_v1_routes_search_get",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Origin station code (e.g. MS, MAS)",
+              "title": "Origin"
+            },
+            "description": "Origin station code (e.g. MS, MAS)"
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Destination station code (e.g. MDU, TBM, CGL)",
+              "title": "Destination"
+            },
+            "description": "Destination station code (e.g. MDU, TBM, CGL)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RouteSearchResult"
+                  },
+                  "title": "Response Search Routes Api V1 Routes Search Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/arrival": {
+      "post": {
+        "tags": [
+          "ML Delay Predictions"
+        ],
+        "summary": "Predict arrival delay using Random Forest / XGBoost",
+        "description": "Compute forecasted arrival delay variance based on real-time signal, dwell, and weather features.",
+        "operationId": "predict_arrival_api_v1_predictions_arrival_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/predictions/departure": {
+      "post": {
+        "tags": [
+          "ML Delay Predictions"
+        ],
+        "summary": "Predict departure delay using Random Forest / XGBoost",
+        "description": "Compute forecasted departure delay variance based on section dwell and preceding rake traffic.",
+        "operationId": "predict_departure_api_v1_predictions_departure_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/predictions/both": {
+      "post": {
+        "tags": [
+          "ML Delay Predictions"
+        ],
+        "summary": "Predict both arrival and departure delay with ensemble metadata",
+        "description": "Compute simultaneous dual arrival and departure delay predictions with SHAP feature explanations.",
+        "operationId": "predict_both_api_v1_predictions_both_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/predictions/history": {
+      "get": {
+        "tags": [
+          "ML Delay Predictions"
+        ],
+        "summary": "Get logged-in passenger's prediction history",
+        "description": "Retrieve historical prediction requests generated by the authenticated user.",
+        "operationId": "get_history_api_v1_predictions_history_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PredictionHistoryItem"
+                  },
+                  "title": "Response Get History Api V1 Predictions History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/{id}": {
+      "get": {
+        "tags": [
+          "ML Delay Predictions"
+        ],
+        "summary": "Get prediction details by ID (with ownership check)",
+        "description": "Inspect specific prediction result. Enforces user ownership or administrator access.",
+        "operationId": "get_prediction_api_v1_predictions__id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionHistoryItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/subscriptions": {
+      "get": {
+        "tags": [
+          "Alerts & Passenger Notifications"
+        ],
+        "summary": "List passenger's active alert subscriptions",
+        "description": "View all active delay alert subscriptions for the logged-in passenger.",
+        "operationId": "get_user_subscriptions_api_v1_alerts_subscriptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlertSubscriptionOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get User Subscriptions Api V1 Alerts Subscriptions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Alerts & Passenger Notifications"
+        ],
+        "summary": "Subscribe to train delay alerts",
+        "description": "Subscribe to receive automated notifications when a train's delay exceeds a specific threshold.",
+        "operationId": "create_alert_subscription_api_v1_alerts_subscriptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertSubscriptionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertSubscriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/alerts/subscriptions/{id}": {
+      "delete": {
+        "tags": [
+          "Alerts & Passenger Notifications"
+        ],
+        "summary": "Unsubscribe from an alert",
+        "description": "Cancel an existing alert subscription with ownership verification.",
+        "operationId": "delete_subscription_api_v1_alerts_subscriptions__id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/notifications": {
+      "get": {
+        "tags": [
+          "Alerts & Passenger Notifications"
+        ],
+        "summary": "Get in-app notifications for passenger",
+        "description": "Fetch recent alert and dispatch notifications delivered to the passenger.",
+        "operationId": "get_notifications_api_v1_alerts_notifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationLogOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get Notifications Api V1 Alerts Notifications Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/alerts/evaluate": {
+      "post": {
+        "tags": [
+          "Alerts & Passenger Notifications"
+        ],
+        "summary": "Trigger subscription evaluation against telemetry",
+        "description": "Simulate worker cycle: evaluate subscriptions against current predictions and trigger alerts.",
+        "operationId": "evaluate_alerts_api_v1_alerts_evaluate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateAlertsResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "List all registered system users (Admin only)",
+        "description": "Admin view of all passenger and operator accounts.",
+        "operationId": "list_users_api_v1_admin_users_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserOut"
+                  },
+                  "title": "Response List Users Api V1 Admin Users Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/predictions": {
+      "get": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "View global prediction audit trail (Admin only)",
+        "description": "Comprehensive log of all AI delay forecasts generated across the system.",
+        "operationId": "list_all_predictions_api_v1_admin_predictions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PredictionHistoryItem"
+                  },
+                  "title": "Response List All Predictions Api V1 Admin Predictions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/models": {
+      "get": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "Inspect active ML models, versions, and performance metrics (Admin only)",
+        "description": "Retrieve metadata and evaluation metrics for active arrival and departure delay forecasting models.",
+        "operationId": "list_model_versions_api_v1_admin_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/import/csv": {
+      "post": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "Upload CSV dataset for ingestion and validation (Admin only)",
+        "description": "Ingest CSV file with row-level validation, duplicate detection, and import audit logging.",
+        "operationId": "import_csv_dataset_api_v1_admin_import_csv_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_csv_dataset_api_v1_admin_import_csv_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/import/jobs": {
+      "get": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "List all data import jobs (Admin only)",
+        "description": "Review past dataset import executions and row error logs.",
+        "operationId": "list_import_jobs_api_v1_admin_import_jobs_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataImportJobOut"
+                  },
+                  "title": "Response List Import Jobs Api V1 Admin Import Jobs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/import/jobs/{id}": {
+      "get": {
+        "tags": [
+          "Administrative & Fleet Management"
+        ],
+        "summary": "Inspect import job error details (Admin only)",
+        "description": "Examine individual CSV import job status and failed rows error report.",
+        "operationId": "get_import_job_api_v1_admin_import_jobs__id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataImportJobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Dashboard Stats",
+        "description": "Returns top-level dashboard telemetry matching existing frontend expectations.",
+        "operationId": "get_dashboard_stats_api_dashboard_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trains": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Legacy Trains",
+        "description": "Compatibility endpoint for frontend getLiveTrains() with filters.",
+        "operationId": "get_legacy_trains_api_trains_get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "name": "station",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trains/{train_id}": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Legacy Train Detail",
+        "description": "Compatibility endpoint for getTrainDetails().",
+        "operationId": "get_legacy_train_detail_api_trains__train_id__get",
+        "parameters": [
+          {
+            "name": "train_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/predict": {
+      "post": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Predict Legacy",
+        "description": "Compatibility endpoint for predictDelay().",
+        "operationId": "predict_legacy_api_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Legacy Alerts",
+        "description": "Compatibility endpoint for getAlerts().",
+        "operationId": "get_legacy_alerts_api_alerts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{alert_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Acknowledge Legacy Alert",
+        "operationId": "acknowledge_legacy_alert_api_alerts__alert_id__acknowledge_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/broadcast": {
+      "post": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Broadcast Legacy Advisory",
+        "operationId": "broadcast_legacy_advisory_api_alerts_broadcast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Legacy Analytics",
+        "operationId": "get_legacy_analytics_api_analytics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets": {
+      "get": {
+        "tags": [
+          "Frontend Compatibility API"
+        ],
+        "summary": "Get Legacy Datasets",
+        "operationId": "get_legacy_datasets_api_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Root"
+        ],
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertSubscriptionCreate": {
+        "properties": {
+          "train_number": {
+            "type": "string",
+            "title": "Train Number",
+            "description": "Train number to monitor, e.g. 12637"
+          },
+          "station_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Code"
+          },
+          "delay_threshold_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 180.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Threshold Minutes",
+            "default": 15
+          },
+          "notification_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(in_app|email|sms)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification Channel",
+            "default": "in_app"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number"
+        ],
+        "title": "AlertSubscriptionCreate"
+      },
+      "AlertSubscriptionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "train_id": {
+            "type": "integer",
+            "title": "Train Id"
+          },
+          "train_number": {
+            "type": "string",
+            "title": "Train Number"
+          },
+          "train_name": {
+            "type": "string",
+            "title": "Train Name"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "delay_threshold_minutes": {
+            "type": "integer",
+            "title": "Delay Threshold Minutes"
+          },
+          "notification_channel": {
+            "type": "string",
+            "title": "Notification Channel"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "train_id",
+          "train_number",
+          "train_name",
+          "delay_threshold_minutes",
+          "notification_channel",
+          "is_active",
+          "created_at"
+        ],
+        "title": "AlertSubscriptionOut"
+      },
+      "Body_import_csv_dataset_api_v1_admin_import_csv_post": {
+        "properties": {
+          "dataset_type": {
+            "type": "string",
+            "title": "Dataset Type",
+            "description": "Dataset type: 'stations', 'trains', 'historical_delays', or 'weather'"
+          },
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_type",
+          "file"
+        ],
+        "title": "Body_import_csv_dataset_api_v1_admin_import_csv_post"
+      },
+      "Body_login_oauth2_api_v1_auth_token_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_oauth2_api_v1_auth_token_post"
+      },
+      "DataImportJobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "file_type": {
+            "type": "string",
+            "title": "File Type"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "imported_rows": {
+            "type": "integer",
+            "title": "Imported Rows"
+          },
+          "failed_rows": {
+            "type": "integer",
+            "title": "Failed Rows"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "error_log": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Error Log"
+          },
+          "imported_by_user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported By User Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "file_type",
+          "total_rows",
+          "imported_rows",
+          "failed_rows",
+          "status",
+          "error_log",
+          "imported_by_user_id",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "DataImportJobOut"
+      },
+      "EvaluateAlertsResult": {
+        "properties": {
+          "evaluated_subscriptions": {
+            "type": "integer",
+            "title": "Evaluated Subscriptions"
+          },
+          "notifications_triggered": {
+            "type": "integer",
+            "title": "Notifications Triggered"
+          },
+          "notifications_skipped": {
+            "type": "integer",
+            "title": "Notifications Skipped"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evaluated_subscriptions",
+          "notifications_triggered",
+          "notifications_skipped",
+          "timestamp"
+        ],
+        "title": "EvaluateAlertsResult"
+      },
+      "FeatureContribution": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "impact": {
+            "type": "number",
+            "title": "Impact"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "impact",
+          "direction",
+          "unit"
+        ],
+        "title": "FeatureContribution"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImportSummary": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "imported_rows": {
+            "type": "integer",
+            "title": "Imported Rows"
+          },
+          "failed_rows": {
+            "type": "integer",
+            "title": "Failed Rows"
+          },
+          "errors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "file_name",
+          "status",
+          "total_rows",
+          "imported_rows",
+          "failed_rows",
+          "errors"
+        ],
+        "title": "ImportSummary"
+      },
+      "ModelMetadata": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "algorithm",
+          "version",
+          "target",
+          "is_synthetic_demo",
+          "disclaimer"
+        ],
+        "title": "ModelMetadata"
+      },
+      "NotificationLogOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "train_number": {
+            "type": "string",
+            "title": "Train Number"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "train_number",
+          "channel",
+          "title",
+          "message",
+          "status",
+          "sent_at"
+        ],
+        "title": "NotificationLogOut"
+      },
+      "PredictionHistoryItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "train_number": {
+            "type": "string",
+            "title": "Train Number"
+          },
+          "train_name": {
+            "type": "string",
+            "title": "Train Name"
+          },
+          "predicted_arrival_delay_minutes": {
+            "type": "number",
+            "title": "Predicted Arrival Delay Minutes"
+          },
+          "predicted_departure_delay_minutes": {
+            "type": "number",
+            "title": "Predicted Departure Delay Minutes"
+          },
+          "classification": {
+            "type": "string",
+            "title": "Classification"
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score"
+          },
+          "recommended_dispatch_action": {
+            "type": "string",
+            "title": "Recommended Dispatch Action"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "train_number",
+          "train_name",
+          "predicted_arrival_delay_minutes",
+          "predicted_departure_delay_minutes",
+          "classification",
+          "confidence_score",
+          "recommended_dispatch_action",
+          "is_synthetic_demo",
+          "created_at"
+        ],
+        "title": "PredictionHistoryItem"
+      },
+      "PredictionOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "train_number": {
+            "type": "string",
+            "title": "Train Number"
+          },
+          "train_name": {
+            "type": "string",
+            "title": "Train Name"
+          },
+          "arrival_delay_minutes": {
+            "type": "number",
+            "title": "Arrival Delay Minutes"
+          },
+          "departure_delay_minutes": {
+            "type": "number",
+            "title": "Departure Delay Minutes"
+          },
+          "delay_variance": {
+            "type": "string",
+            "title": "Delay Variance"
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score"
+          },
+          "classification": {
+            "type": "string",
+            "title": "Classification"
+          },
+          "probability_distribution": {
+            "$ref": "#/components/schemas/ProbabilityDistribution"
+          },
+          "feature_contributions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureContribution"
+            },
+            "type": "array",
+            "title": "Feature Contributions"
+          },
+          "recommended_dispatch_action": {
+            "type": "string",
+            "title": "Recommended Dispatch Action"
+          },
+          "model_metadata": {
+            "$ref": "#/components/schemas/ModelMetadata"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo",
+            "default": true
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number",
+          "train_name",
+          "arrival_delay_minutes",
+          "departure_delay_minutes",
+          "delay_variance",
+          "confidence_score",
+          "classification",
+          "probability_distribution",
+          "feature_contributions",
+          "recommended_dispatch_action",
+          "model_metadata",
+          "timestamp"
+        ],
+        "title": "PredictionOut"
+      },
+      "PredictionRequest": {
+        "properties": {
+          "train_number": {
+            "type": "string",
+            "title": "Train Number",
+            "description": "Train number, e.g. 12637 or 20607"
+          },
+          "origin_station_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Station Code",
+            "default": "MS"
+          },
+          "destination_station_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Station Code",
+            "default": "MDU"
+          },
+          "current_station_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Station Code",
+            "default": "TBM"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather",
+            "default": "Clear"
+          },
+          "signal_hold": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal Hold",
+            "default": false
+          },
+          "prior_delay_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Delay Minutes",
+            "default": 0.0
+          },
+          "time_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Slot",
+            "default": "Peak"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "default": "both"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number"
+        ],
+        "title": "PredictionRequest"
+      },
+      "ProbabilityDistribution": {
+        "properties": {
+          "on_time": {
+            "type": "number",
+            "title": "On Time"
+          },
+          "moderate": {
+            "type": "number",
+            "title": "Moderate"
+          },
+          "severe": {
+            "type": "number",
+            "title": "Severe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on_time",
+          "moderate",
+          "severe"
+        ],
+        "title": "ProbabilityDistribution"
+      },
+      "RouteSearchResult": {
+        "properties": {
+          "train": {
+            "$ref": "#/components/schemas/TrainOut"
+          },
+          "origin_station": {
+            "$ref": "#/components/schemas/StationOut"
+          },
+          "destination_station": {
+            "$ref": "#/components/schemas/StationOut"
+          },
+          "departure_time": {
+            "type": "string",
+            "title": "Departure Time"
+          },
+          "arrival_time": {
+            "type": "string",
+            "title": "Arrival Time"
+          },
+          "duration_approx": {
+            "type": "string",
+            "title": "Duration Approx"
+          },
+          "total_stops": {
+            "type": "integer",
+            "title": "Total Stops"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train",
+          "origin_station",
+          "destination_station",
+          "departure_time",
+          "arrival_time",
+          "duration_approx",
+          "total_stops"
+        ],
+        "title": "RouteSearchResult"
+      },
+      "ScheduleCreate": {
+        "properties": {
+          "train_id": {
+            "type": "integer",
+            "title": "Train Id"
+          },
+          "station_id": {
+            "type": "integer",
+            "title": "Station Id"
+          },
+          "stop_sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stop Sequence"
+          },
+          "scheduled_arrival": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Scheduled Arrival"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Scheduled Departure"
+          },
+          "distance_from_source_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance From Source Km",
+            "default": 0.0
+          },
+          "platform_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Number",
+            "default": "1"
+          },
+          "day_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Offset",
+            "default": 0
+          },
+          "stop_duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Duration Minutes",
+            "default": 2
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_id",
+          "station_id",
+          "stop_sequence",
+          "scheduled_arrival",
+          "scheduled_departure"
+        ],
+        "title": "ScheduleCreate"
+      },
+      "ScheduleItemOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "station_id": {
+            "type": "integer",
+            "title": "Station Id"
+          },
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "station_name": {
+            "type": "string",
+            "title": "Station Name"
+          },
+          "stop_sequence": {
+            "type": "integer",
+            "title": "Stop Sequence"
+          },
+          "scheduled_arrival": {
+            "type": "string",
+            "title": "Scheduled Arrival"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "title": "Scheduled Departure"
+          },
+          "actual_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Departure"
+          },
+          "delay_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Minutes",
+            "default": 0.0
+          },
+          "distance_from_source_km": {
+            "type": "number",
+            "title": "Distance From Source Km"
+          },
+          "platform_number": {
+            "type": "string",
+            "title": "Platform Number"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "Upcoming"
+          },
+          "stop_duration_minutes": {
+            "type": "integer",
+            "title": "Stop Duration Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "station_id",
+          "station_code",
+          "station_name",
+          "stop_sequence",
+          "scheduled_arrival",
+          "scheduled_departure",
+          "distance_from_source_km",
+          "platform_number",
+          "stop_duration_minutes"
+        ],
+        "title": "ScheduleItemOut"
+      },
+      "ScheduleOut": {
+        "properties": {
+          "train_id": {
+            "type": "integer",
+            "title": "Train Id"
+          },
+          "station_id": {
+            "type": "integer",
+            "title": "Station Id"
+          },
+          "stop_sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stop Sequence"
+          },
+          "scheduled_arrival": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Scheduled Arrival"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Scheduled Departure"
+          },
+          "distance_from_source_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance From Source Km",
+            "default": 0.0
+          },
+          "platform_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Number",
+            "default": "1"
+          },
+          "day_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Offset",
+            "default": 0
+          },
+          "stop_duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Duration Minutes",
+            "default": 2
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_id",
+          "station_id",
+          "stop_sequence",
+          "scheduled_arrival",
+          "scheduled_departure",
+          "id"
+        ],
+        "title": "ScheduleOut"
+      },
+      "ScheduleUpdate": {
+        "properties": {
+          "scheduled_arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Arrival"
+          },
+          "scheduled_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Departure"
+          },
+          "distance_from_source_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance From Source Km"
+          },
+          "platform_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Number"
+          },
+          "day_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Offset"
+          },
+          "stop_duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Duration Minutes"
+          }
+        },
+        "type": "object",
+        "title": "ScheduleUpdate"
+      },
+      "StationCreate": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Code",
+            "description": "Station junction code, e.g. MAS, MS, TBM, CGL"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division",
+            "default": "MAS"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "default": "SR"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "platform_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Count",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "StationCreate"
+      },
+      "StationOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Code",
+            "description": "Station junction code, e.g. MAS, MS, TBM, CGL"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division",
+            "default": "MAS"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "default": "SR"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "platform_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Count",
+            "default": 4
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "id"
+        ],
+        "title": "StationOut"
+      },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "user"
+        ],
+        "title": "Token"
+      },
+      "TrainCreate": {
+        "properties": {
+          "train_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Train Number"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "train_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Type",
+            "default": "Superfast Express"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority",
+            "default": "STANDARD"
+          },
+          "origin_station_id": {
+            "type": "integer",
+            "title": "Origin Station Id"
+          },
+          "destination_station_id": {
+            "type": "integer",
+            "title": "Destination Station Id"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "default": 0.0
+          },
+          "max_mps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mps",
+            "default": 110
+          },
+          "coaches_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coaches Info",
+            "default": "16 Coaches (LHB)"
+          },
+          "loco_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loco Info",
+            "default": "WAP-7 RPM"
+          },
+          "route_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Name",
+            "default": "Mainline"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number",
+          "name",
+          "origin_station_id",
+          "destination_station_id"
+        ],
+        "title": "TrainCreate"
+      },
+      "TrainDetailOut": {
+        "properties": {
+          "train_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Train Number"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "train_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Type",
+            "default": "Superfast Express"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority",
+            "default": "STANDARD"
+          },
+          "origin_station_id": {
+            "type": "integer",
+            "title": "Origin Station Id"
+          },
+          "destination_station_id": {
+            "type": "integer",
+            "title": "Destination Station Id"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "default": 0.0
+          },
+          "max_mps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mps",
+            "default": 110
+          },
+          "coaches_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coaches Info",
+            "default": "16 Coaches (LHB)"
+          },
+          "loco_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loco Info",
+            "default": "WAP-7 RPM"
+          },
+          "route_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Name",
+            "default": "Mainline"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "default": true
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "origin_station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination_station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_location": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Location"
+          },
+          "delay_minutes": {
+            "type": "number",
+            "title": "Delay Minutes",
+            "default": 0.0
+          },
+          "delay_variance": {
+            "type": "string",
+            "title": "Delay Variance",
+            "default": "0 min"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "On-Time"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed",
+            "default": 0
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItemOut"
+            },
+            "type": "array",
+            "title": "Stops",
+            "default": []
+          },
+          "bottlenecks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Bottlenecks",
+            "default": []
+          },
+          "shap_factors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Shap Factors",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number",
+          "name",
+          "origin_station_id",
+          "destination_station_id",
+          "id"
+        ],
+        "title": "TrainDetailOut"
+      },
+      "TrainOut": {
+        "properties": {
+          "train_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Train Number"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "train_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Type",
+            "default": "Superfast Express"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority",
+            "default": "STANDARD"
+          },
+          "origin_station_id": {
+            "type": "integer",
+            "title": "Origin Station Id"
+          },
+          "destination_station_id": {
+            "type": "integer",
+            "title": "Destination Station Id"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "default": 0.0
+          },
+          "max_mps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mps",
+            "default": 110
+          },
+          "coaches_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coaches Info",
+            "default": "16 Coaches (LHB)"
+          },
+          "loco_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loco Info",
+            "default": "WAP-7 RPM"
+          },
+          "route_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Name",
+            "default": "Mainline"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "default": true
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "origin_station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination_station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_number",
+          "name",
+          "origin_station_id",
+          "destination_station_id",
+          "id"
+        ],
+        "title": "TrainOut"
+      },
+      "TrainUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "train_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Type"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "origin_station_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Station Id"
+          },
+          "destination_station_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Station Id"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "max_mps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mps"
+          },
+          "coaches_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coaches Info"
+          },
+          "loco_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loco Info"
+          },
+          "route_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Name"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "title": "TrainUpdate"
+      },
+      "UserCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Full Name"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(passenger|admin|operator)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "default": "passenger"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "full_name",
+          "password"
+        ],
+        "title": "UserCreate"
+      },
+      "UserLogin": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserLogin"
+      },
+      "UserOut": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Full Name"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "is_superuser": {
+            "type": "boolean",
+            "title": "Is Superuser"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "full_name",
+          "id",
+          "role",
+          "is_active",
+          "is_superuser",
+          "created_at"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/auth/login"
+          }
+        }
+      }
+    }
+  }
+}

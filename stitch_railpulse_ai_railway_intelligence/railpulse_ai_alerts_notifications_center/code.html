@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f8f9ff","on-surface":"#0b1c30","secondary-container":"#b3d1fd","on-tertiary-container":"#497cff","surface-container-high":"#dce9ff","on-tertiary-fixed-variant":"#003ea8","surface-variant":"#d3e4fe","secondary-fixed":"#d3e4ff","primary-container":"#0e1c2f","inverse-surface":"#213145","tertiary-fixed-dim":"#b4c5ff","on-secondary":"#ffffff","surface-container-highest":"#d3e4fe","inverse-on-surface":"#eaf1ff","on-primary-fixed":"#0e1c2f","background":"#f8f9ff","on-tertiary-fixed":"#00174b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#aac9f4","surface-container-low":"#eff4ff","surface-tint":"#525f75","primary-fixed-dim":"#bac7e1","error":"#ba1a1a","inverse-primary":"#bac7e1","tertiary":"#000000","on-primary-fixed-variant":"#3a475c","on-surface-variant":"#44474c","primary-fixed":"#d6e3fe","on-secondary-fixed":"#001c38","on-background":"#0b1c30","tertiary-container":"#00174b","surface":"#f8f9ff","tertiary-fixed":"#dbe1ff","on-secondary-fixed-variant":"#29486d","on-error-container":"#93000a","surface-container":"#e5eeff","on-tertiary":"#ffffff","error-container":"#ffdad6","on-error":"#ffffff","secondary":"#426086","on-primary-container":"#77849c","outline":"#75777d","on-secondary-container":"#3b5a7f","outline-variant":"#c5c6cd","surface-dim":"#cbdbf5","primary":"#000000","on-primary":"#ffffff"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"margin-desktop":"2rem","space-lg":"1.25rem","space-md":"0.75rem",gutter:"1rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-xl":"2rem","space-sm":"0.5rem",margin:"1rem"},fontFamily:{"label-sm":["Inter"],"headline-sm":["Inter"],"body-md":["Inter"],"metric-mono":["Inter"],"headline-xl-mobile":["Inter"],"label-xs":["Inter"],"headline-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"headline-xl":["Inter"],"headline-lg":["Inter"]},fontSize:{"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"metric-mono":["14px",{lineHeight:"20px",fontWeight:"600"}],"headline-xl-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-xs":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-primary-container text-on-primary-container z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 flex items-center gap-space-sm px-space-md bg-primary-container"><span class="material-symbols-outlined text-secondary-container text-[20px]">hub</span><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-container-lowest leading-tight tracking-tight">RailPulse AI</span><span class="font-label-xs text-label-xs text-on-primary-container uppercase tracking-wider">SR Division Dispatch</span></div></div><div class="px-space-md py-space-sm"><div class="bg-tertiary-container text-surface-container-lowest px-space-sm py-space-xs rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-secondary-fixed">MAS CORE SEC-1</span></div><span class="font-metric-mono text-metric-mono text-secondary-container">42ms</span></div></div><nav class="flex flex-col gap-space-xs px-space-sm mt-space-xs" data-active-classes="bg-secondary text-on-secondary font-headline-sm rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-monitoring" href="#"><span class="material-symbols-outlined text-[18px]">train</span><span>Train Monitoring</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="ai-delay-predictions" href="#"><span class="material-symbols-outlined text-[18px]">psychology</span><span>AI Delay Predictions</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-details" href="#"><span class="material-symbols-outlined text-[18px]">alt_route</span><span>Train Details</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="alerts-notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">notifications_active</span><span>Alerts &amp; Notifications</span></div><span class="bg-error text-on-error font-label-xs text-label-xs px-space-xs py-0.5 rounded-full">4</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="data-management" href="#"><span class="material-symbols-outlined text-[18px]">database</span><span>Data Management</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a></nav></div><div class="p-space-md bg-tertiary-container m-space-sm rounded-xl"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-[16px]">speed</span><span class="font-label-xs text-label-xs text-secondary-fixed">SR ZONAL NOC</span></div><span class="font-label-xs text-label-xs text-surface-container-lowest">24/7 LIVE</span></div><div class="mt-space-xs text-on-primary-container font-body-sm text-body-sm">MAS – MS – TBM – CGL Fast Track Active</div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="RailPulse AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDkGbBo0nOelOqt0fPRZodPSYXqmTehY2uCwcQvyJLfKRjNxYvpDo3utbh9XbAeTwB7yneUPE3eLxwrhNIr2YeEwUGxKt5Sx3LplooXnWNVfavKyxgDve9mCVHz2W8WMD5m4ZhdnnuV2YJ6TMZZHYKxZAb7Cpc5XcpAj5KFyKtnHhM73y3WMXHvEn8KL38QQ71FDyXkBr0sqNp7wLz2q4kCGBsIv4KIx-6nXtKEjjU"/><div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div><div class="hidden lg:flex items-center gap-space-xs bg-surface-container-low text-on-surface px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-secondary text-[16px]">corporate_fare</span><span class="font-label-sm text-label-sm tracking-tight">SR - Chennai Central MAS Ops Hub</span></div><div class="hidden xl:flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ML Pipeline Online • 99.4% Latency 42ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative w-64 lg:w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-low pl-9 pr-space-md py-1.5 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all" placeholder="Search train no. e.g. 12675 or station..." type="text"/></div><div class="relative flex items-center"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute -top-1 -right-1 bg-error text-on-error font-label-xs text-label-xs px-1.5 py-0.2 rounded-full leading-tight font-bold">4</span></div><div class="h-5 w-[1px] bg-outline-variant"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="hidden md:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-semibold">R. Sharma</span><span class="font-label-xs text-label-xs text-on-surface-variant">Chief Controller</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative w-full pt-16 bg-surface px-margin-desktop py-space-lg flex-1"><div class="flex flex-col w-full gap-space-lg">
+<!-- Operational Header & Live Status Strip -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs uppercase font-bold tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+          9 Active Priority Incidents
+        </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">•</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">MAS Division Section 1-4 Real-Time Telemetry</span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">•</span>
+<span class="font-metric-mono text-label-xs text-secondary font-semibold">FEED_FREQ: 2.4s</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-0.5">Alerts &amp; Operational Dispatch Center</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Real-time AI-triggered delay advisories, interlocking alerts, schedule deviation warnings, and automated passenger notifications across Southern Railway corridor network.</p>
+</div>
+<!-- Quick Dispatch Actions -->
+<div class="flex items-center gap-space-sm self-start xl:self-center shrink-0">
+<button class="px-space-md py-2 bg-surface-container-low hover:bg-surface-container-high text-on-surface rounded-xl font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" onclick="handleAckAll()">
+<span class="material-symbols-outlined text-[18px]">done_all</span>
+<span>Acknowledge All</span>
+</button>
+<button class="px-space-md py-2 bg-primary hover:bg-inverse-surface text-on-primary rounded-xl font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" onclick="openBroadcastModal()">
+<span class="material-symbols-outlined text-[18px] text-secondary-container">cell_tower</span>
+<span>Broadcast Advisory</span>
+</button>
+</div>
+</div>
+<!-- Key Metrics Row (4 Dense Analytical Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Total Alerts -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Total Alerts Today</span>
+<span class="p-1.5 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">emergency</span>
+</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-md">
+<span class="font-headline-xl text-headline-xl text-on-surface tracking-tight">48</span>
+<span class="inline-flex items-center gap-0.5 font-metric-mono text-label-xs text-error font-semibold">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+          +12% vs last shift
+        </span>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-low/50 rounded-lg px-space-xs py-1 flex items-center justify-between text-on-surface-variant font-label-xs text-label-xs">
+<span>Suburban: 22</span>
+<span>Express/Mail: 26</span>
+</div>
+</div>
+<!-- Active Critical -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-error uppercase font-bold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+          Active Critical
+        </span>
+<span class="p-1.5 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-md">
+<span class="font-headline-xl text-headline-xl text-error tracking-tight">09</span>
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-xs text-label-xs font-semibold">Action Required</span>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-low/50 rounded-lg px-space-xs py-1 flex items-center justify-between text-on-surface-variant font-label-xs text-label-xs">
+<span>Delay &gt;15 min</span>
+<span class="text-error font-bold">5 Priority Loops</span>
+</div>
+</div>
+<!-- Auto Resolved -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Auto-Resolved</span>
+<span class="p-1.5 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">task_alt</span>
+</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-md">
+<span class="font-headline-xl text-headline-xl text-on-surface tracking-tight">31</span>
+<span class="inline-flex items-center gap-0.5 font-metric-mono text-label-xs text-secondary font-semibold">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+          Dynamic Dispatch
+        </span>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-low/50 rounded-lg px-space-xs py-1 flex items-center justify-between text-on-surface-variant font-label-xs text-label-xs">
+<span>Slacks recovered</span>
+<span class="text-on-surface font-semibold font-metric-mono">~148 train-mins</span>
+</div>
+</div>
+<!-- Passenger Broadcasts -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Passenger Broadcasts</span>
+<span class="p-1.5 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">campaign</span>
+</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-md">
+<span class="font-headline-xl text-headline-xl text-on-surface tracking-tight">14,280</span>
+<span class="inline-flex items-center gap-0.5 font-metric-mono text-label-xs text-secondary font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+          99.1% Recvd
+        </span>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-low/50 rounded-lg px-space-xs py-1 flex items-center justify-between text-on-surface-variant font-label-xs text-label-xs">
+<span>SMS + WhatsApp API</span>
+<span class="text-secondary font-semibold font-metric-mono">avg 1.8s latency</span>
+</div>
+</div>
+</div>
+<!-- Filter & Control Toolbar -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<!-- Top line: Search and Category Pills -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Search Input -->
+<div class="relative flex-1 max-w-lg">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-low pl-9 pr-space-md py-2 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest shadow-sm transition-all" id="alertSearchInput" oninput="filterAlerts()" placeholder="Search by train # (e.g. 12637), alert ID, or junction (CGL, TBM)..." type="text"/>
+</div>
+<!-- Category Filter Tabs -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 lg:pb-0 text-nowrap">
+<button class="category-btn active-tab px-space-md py-1.5 rounded-lg font-label-sm text-label-sm bg-primary text-on-primary transition-colors flex items-center gap-1.5" onclick="setCategoryFilter('all', this)">
+<span>All Alerts</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-lowest/20 font-metric-mono text-label-xs">48</span>
+</button>
+<button class="category-btn px-space-md py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1.5" onclick="setCategoryFilter('critical', this)">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span>Delays &gt;15m</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">9</span>
+</button>
+<button class="category-btn px-space-md py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1.5" onclick="setCategoryFilter('weather', this)">
+<span class="material-symbols-outlined text-[14px] text-secondary">rainy</span>
+<span>Weather / Wetness</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">7</span>
+</button>
+<button class="category-btn px-space-md py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1.5" onclick="setCategoryFilter('interlocking', this)">
+<span class="material-symbols-outlined text-[14px] text-secondary">traffic</span>
+<span>Interlocking &amp; Block</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">14</span>
+</button>
+<button class="category-btn px-space-md py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1.5" onclick="setCategoryFilter('broadcast', this)">
+<span class="material-symbols-outlined text-[14px] text-secondary">cell_tower</span>
+<span>Broadcasts</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">18</span>
+</button>
+</div>
+</div>
+<!-- Bottom line: Sub-filters (Severity pills + Status selector + Live Ticker) -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t-0">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold mr-1">Severity:</span>
+<button class="sev-btn active-sev px-space-sm py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-xs text-label-xs" onclick="setSeverityFilter('all', this)">All</button>
+<button class="sev-btn px-space-sm py-1 rounded bg-surface-container-low text-on-surface font-label-xs text-label-xs hover:bg-surface-container" onclick="setSeverityFilter('critical', this)">Critical (Red)</button>
+<button class="sev-btn px-space-sm py-1 rounded bg-surface-container-low text-on-surface font-label-xs text-label-xs hover:bg-surface-container" onclick="setSeverityFilter('high', this)">High (Orange)</button>
+<button class="sev-btn px-space-sm py-1 rounded bg-surface-container-low text-on-surface font-label-xs text-label-xs hover:bg-surface-container" onclick="setSeverityFilter('moderate', this)">Moderate (Amber)</button>
+<button class="sev-btn px-space-sm py-1 rounded bg-surface-container-low text-on-surface font-label-xs text-label-xs hover:bg-surface-container" onclick="setSeverityFilter('info', this)">Advisory (Blue)</button>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1 bg-surface-container-low px-space-sm py-1 rounded-lg">
+<span class="font-label-xs text-label-xs text-on-surface-variant">Status:</span>
+<select class="bg-transparent font-label-sm text-label-sm text-on-surface focus:outline-none cursor-pointer" id="statusSelect" onchange="filterAlerts()">
+<option value="all">All States</option>
+<option value="active">Active Dispatch Required</option>
+<option value="pending">Pending Controller Ack</option>
+<option value="dispatched">Dispatched / Sent</option>
+<option value="resolved">Resolved &amp; Restored</option>
+</select>
+</div>
+<div class="hidden sm:flex items-center gap-1 font-label-xs text-label-xs text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+<span>NOC Auto-Poll: Active</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Two-Column Operational Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- LEFT COLUMN: Primary Alert Telemetry Feed (8 cols on lg = ~66%) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md" id="alertFeedContainer">
+<!-- ALERT 1: CRITICAL [RED] -->
+<div class="alert-item bg-surface-container-lowest rounded-xl shadow-sm p-space-md hover:shadow-md transition-all relative overflow-hidden" data-category="critical interlocking" data-search="16127 guruvayur express cgl chengalpattu outer block 3b red signal freight" data-severity="critical" data-status="active">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
+<div class="flex flex-col gap-space-sm pl-2">
+<!-- Card Header Line -->
+<div class="flex items-start justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold bg-surface-container-low px-2 py-0.5 rounded">ALT-8492</span>
+<span class="bg-error-container text-on-error-container px-2 py-0.5 rounded font-label-xs text-label-xs uppercase font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                Critical Priority
+              </span>
+<span class="bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded font-label-xs text-label-xs">
+                Interlocking Contention
+              </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">• 3 mins ago</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-xs text-error font-bold flex items-center gap-1 bg-error-container/30 px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+                +42m Projected
+              </span>
+</div>
+</div>
+<!-- Train & Route Sub-header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs bg-surface-container-low/40 p-space-sm rounded-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-surface-container-lowest flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">train</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">16127</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Guruvayur Express</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">(MS → GUV)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">location_on</span>
+<span>Junction: <strong class="text-on-surface">Chengalpattu (CGL)</strong> Outer Block 3B Signal [RED]</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs sm:self-center">
+<span class="px-2 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-metric-mono text-label-xs">Model: XGBoost v3.2</span>
+</div>
+</div>
+<!-- Alert Root Cause & Predictive Impact Detail -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-space-xs">
+<div class="flex flex-col gap-1 bg-surface-container-low p-space-sm rounded-lg">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Root Cause Factor</span>
+<p class="font-body-sm text-body-sm text-on-surface">Preceding CONCOR Freight rake <strong class="text-error font-medium">#BCN-48</strong> held on down-line due to wet rail adhesion drop (28mm/hr rainfall).</p>
+</div>
+<div class="flex flex-col gap-1 bg-surface-container-low p-space-sm rounded-lg">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Downstream Cascade</span>
+<p class="font-body-sm text-body-sm text-on-surface">Will impact MS-VM Express #12635 at Singaperumal Koil; passenger ETA slip at Villupuram is escalating.</p>
+</div>
+</div>
+<!-- Feature Contribution Mini Bar -->
+<div class="bg-surface-container-low/30 p-space-sm rounded-lg flex flex-col gap-1">
+<div class="flex justify-between items-center font-label-xs text-label-xs">
+<span class="text-on-surface-variant font-medium">AI Contributory Feature Weights: Freight Hold (54%), Wet Brake Buffer (32%), Platform Overstay (14%)</span>
+<span class="font-metric-mono text-error font-bold">+42.0 min</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="bg-error h-full" style="width: 54%"></div>
+<div class="bg-error/70 h-full" style="width: 32%"></div>
+<div class="bg-surface-tint h-full" style="width: 14%"></div>
+</div>
+</div>
+<!-- Operational Dispatch Actions -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 bg-error text-on-error hover:bg-error/90 rounded-lg font-label-sm text-label-sm font-semibold flex items-center gap-1.5 shadow-sm transition-colors" onclick="executeAction('Loop Override dispatched to CGL Station Master for 16127')">
+<span class="material-symbols-outlined text-[16px]">alt_route</span>
+<span>Dispatch Loop Override</span>
+</button>
+<button class="px-space-md py-1.5 bg-surface-container-low text-on-surface hover:bg-surface-container rounded-lg font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="executeAction('Automated SMS advisory enqueued for 840 ticket holders')">
+<span class="material-symbols-outlined text-[16px] text-secondary">sms</span>
+<span>SMS 840 Passengers</span>
+</button>
+</div>
+<a class="font-label-sm text-label-sm text-secondary hover:text-primary flex items-center gap-0.5 font-medium" href="#">
+<span>View Live Section Telemetry</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- ALERT 2: HIGH [ORANGE] -->
+<div class="alert-item bg-surface-container-lowest rounded-xl shadow-sm p-space-md hover:shadow-md transition-all relative overflow-hidden" data-category="critical interlocking" data-search="12637 pandian superfast express ms mdu tambaram tbm platform 3 emu 40192" data-severity="high" data-status="active">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+<div class="flex flex-col gap-space-sm pl-2">
+<div class="flex items-start justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold bg-surface-container-low px-2 py-0.5 rounded">ALT-8488</span>
+<span class="bg-surface-container-high text-on-secondary-fixed-variant px-2 py-0.5 rounded font-label-xs text-label-xs uppercase font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                High Priority
+              </span>
+<span class="bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded font-label-xs text-label-xs">
+                Platform Congestion
+              </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">• 11 mins ago</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-xs text-on-secondary-fixed-variant font-bold flex items-center gap-1 bg-surface-container-high px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[14px]">timelapse</span>
+                +18m Divergence
+              </span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs bg-surface-container-low/40 p-space-sm rounded-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">directions_transit</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">12637</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Pandian Superfast Express</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">(MS → MDU)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">domain</span>
+<span>Junction: <strong class="text-on-surface">Tambaram (TBM)</strong> Platform 3 Overstay</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs sm:self-center">
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-metric-mono text-label-xs">RF Model Conf: 87.4%</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-semibold">Interlocking Conflict</span>
+<p class="font-body-sm text-body-sm text-on-surface">Suburban EMU #40192 (Chennai Beach → Chengalpattu) crossing cross-over 12A with slow passenger turn-around. Fast line route locked for 8 more minutes.</p>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 bg-primary text-on-primary hover:bg-inverse-surface rounded-lg font-label-sm text-label-sm font-semibold flex items-center gap-1.5 shadow-sm transition-colors" onclick="executeAction('Fast Line Reroute approved for 12637 at Tambaram bypass')">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">swap_calls</span>
+<span>Approve Fast Line Reroute</span>
+</button>
+<button class="px-space-md py-1.5 bg-surface-container-low text-on-surface hover:bg-surface-container rounded-lg font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="executeAction('NTES delay buffer pushed (+18m)')">
+<span class="material-symbols-outlined text-[16px] text-secondary">update</span>
+<span>Push NTES Update</span>
+</button>
+</div>
+<button class="px-space-sm py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="markAlertResolved(this)">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Mark Resolved</span>
+</button>
+</div>
+</div>
+</div>
+<!-- ALERT 3: MODERATE [AMBER] -->
+<div class="alert-item bg-surface-container-lowest rounded-xl shadow-sm p-space-md hover:shadow-md transition-all relative overflow-hidden" data-category="weather" data-search="12842 coromandel express mas hwh basin bridge bbq yard shunting" data-severity="moderate" data-status="pending">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-tint"></div>
+<div class="flex flex-col gap-space-sm pl-2">
+<div class="flex items-start justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold bg-surface-container-low px-2 py-0.5 rounded">ALT-8475</span>
+<span class="bg-surface-container text-on-secondary-container px-2 py-0.5 rounded font-label-xs text-label-xs uppercase font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Moderate Delay
+              </span>
+<span class="bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded font-label-xs text-label-xs">
+                Yard Dwell Revision
+              </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">• 24 mins ago</span>
+</div>
+<span class="font-metric-mono text-label-xs text-on-secondary-container font-semibold bg-surface-container px-2 py-0.5 rounded">
+              +12m Departure Hold
+            </span>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs bg-surface-container-low/40 p-space-sm rounded-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">train</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">12842</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Coromandel Express</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">(MAS → HWH)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">railway_alert</span>
+<span>Junction: <strong class="text-on-surface">Basin Bridge (BBQ) Yard Approach</strong></span>
+</div>
+</div>
+</div>
+<div class="text-on-surface-variant font-label-xs text-label-xs">
+              Rake placement 78% completed
+            </div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+            Locomotive turnaround lag at BBQ Trip Shed. Shunting neck occupied by empty coaching rake #MAS-GHY-Spl. Departure from Platform 5 rescheduled from 07:00 to 07:12 hrs.
+          </p>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 bg-surface-container-low text-on-surface hover:bg-surface-container rounded-lg font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors" onclick="executeAction('Yard Master at BBQ notified via intercom API')">
+<span class="material-symbols-outlined text-[16px] text-secondary">contact_phone</span>
+<span>Notify Yard Master BBQ</span>
+</button>
+<button class="px-space-md py-1.5 bg-surface-container-low text-on-surface hover:bg-surface-container rounded-lg font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="executeAction('Alert ALT-8475 acknowledged')">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Acknowledge</span>
+</button>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Controller Desk: MAS Core 1</span>
+</div>
+</div>
+</div>
+<!-- ALERT 4: WEATHER / SQUALL [INFO - BLUE] -->
+<div class="alert-item bg-surface-container-lowest rounded-xl shadow-sm p-space-md hover:shadow-md transition-all relative overflow-hidden" data-category="weather" data-search="imd weather squall warning villupuram vm vriddhachalam chord line precipitation braking" data-severity="info" data-status="dispatched">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-on-tertiary-container"></div>
+<div class="flex flex-col gap-space-sm pl-2">
+<div class="flex items-start justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold bg-surface-container-low px-2 py-0.5 rounded">ALT-8451</span>
+<span class="bg-surface-container text-on-tertiary-container px-2 py-0.5 rounded font-label-xs text-label-xs uppercase font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+                Weather Advisory
+              </span>
+<span class="bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded font-label-xs text-label-xs">
+                IMD Squall Telemetry
+              </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">• 38 mins ago</span>
+</div>
+<span class="font-metric-mono text-label-xs text-secondary font-semibold bg-surface-container-low px-2 py-0.5 rounded">
+              32 mm/hr Rain Gust
+            </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">thunderstorm</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Section: Villupuram (VM) – Vriddhachalam (VRI) Chord Line</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Automated wet-rail braking curve coefficient applied to all loco onboard Kavach/ETCS systems.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container-low/60 rounded-lg flex items-center justify-between text-on-surface font-body-sm text-body-sm">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">speed</span>
+<span>Speed ceiling capped to 90 km/h (Normal 110 km/h) for next 90 minutes.</span>
+</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant font-mono">AUTOMATED_NOC_DISPATCH</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-on-surface-variant font-label-xs text-label-xs">
+<span>Broadcasted to 14 Loco Pilots via Radio Telemetry</span>
+<span class="text-secondary font-semibold">Active Monitoring</span>
+</div>
+</div>
+</div>
+<!-- ALERT 5: RESOLVED [GREEN BADGE] -->
+<div class="alert-item bg-surface-container-lowest/80 rounded-xl shadow-sm p-space-md hover:shadow-md transition-all relative overflow-hidden" data-category="critical interlocking" data-search="12675 kovai superfast express mas cbe jolarpettai jtj slack recovered resolved" data-severity="moderate" data-status="resolved">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+<div class="flex flex-col gap-space-sm pl-2 opacity-90 hover:opacity-100 transition-opacity">
+<div class="flex items-start justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold bg-surface-container-low px-2 py-0.5 rounded">ALT-8460</span>
+<span class="bg-surface-container-high text-on-surface px-2 py-0.5 rounded font-label-xs text-label-xs uppercase font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-secondary">check_circle</span>
+                Mitigated &amp; Resolved
+              </span>
+<span class="bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded font-label-xs text-label-xs">
+                Slack Recovered
+              </span>
+<span class="text-on-surface-variant font-label-xs text-label-xs">• 42 mins ago</span>
+</div>
+<span class="font-metric-mono text-label-xs text-secondary font-bold bg-surface-container-high px-2 py-0.5 rounded">
+              -8m Slack Gain
+            </span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface line-through decoration-on-surface-variant/40">12675</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Kovai Superfast Express</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">(MAS → CBE)</span>
+</div>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Jolarpettai (JTJ) Fast Line clearance executed by Chief Controller R. Sharma.</span>
+</div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant bg-surface-container-low px-2 py-1 rounded">Archived to Log</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Dispatch Control, Incident Metrics & Hub (4 cols on lg = ~34%) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- CARD 1: Alert Severity Distribution & Live Junction Bottleneck Heatmap -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-bold">Corridor Analytics</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Incident Distribution</h2>
+</div>
+<span class="material-symbols-outlined text-secondary text-[20px]">pie_chart</span>
+</div>
+<!-- Inline SVG Donut Breakdown -->
+<div class="flex items-center gap-space-md bg-surface-container-low/50 p-space-sm rounded-xl">
+<div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+<!-- Inline SVG Pie Chart -->
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<!-- Background circle -->
+<circle cx="18" cy="18" fill="none" r="14" stroke="#dce9ff" stroke-width="4.5"></circle>
+<!-- Critical 19% (Red) -->
+<circle cx="18" cy="18" fill="none" r="14" stroke="#ba1a1a" stroke-dasharray="16.7 88" stroke-dashoffset="0" stroke-width="4.5"></circle>
+<!-- High 29% (Orange/Secondary) -->
+<circle cx="18" cy="18" fill="none" r="14" stroke="#426086" stroke-dasharray="25.5 88" stroke-dashoffset="-16.7" stroke-width="4.5"></circle>
+<!-- Moderate 33% (Secondary-container) -->
+<circle cx="18" cy="18" fill="none" r="14" stroke="#b3d1fd" stroke-dasharray="29 88" stroke-dashoffset="-42.2" stroke-width="4.5"></circle>
+<!-- Info 19% (Darker Slate) -->
+<circle cx="18" cy="18" fill="none" r="14" stroke="#0e1c2f" stroke-dasharray="16.8 88" stroke-dashoffset="-71.2" stroke-width="4.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">48</span>
+<span class="font-label-xs text-[9px] text-on-surface-variant uppercase">Total</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 flex-1 font-label-xs text-label-xs">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-on-surface font-medium">
+<span class="w-2 h-2 rounded-full bg-error"></span> Critical
+              </span>
+<span class="font-metric-mono font-bold text-on-surface">19% (9)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-on-surface font-medium">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> High Delay
+              </span>
+<span class="font-metric-mono font-bold text-on-surface">29% (14)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-on-surface font-medium">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span> Moderate
+              </span>
+<span class="font-metric-mono font-bold text-on-surface">33% (16)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-on-surface font-medium">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> Weather/Info
+              </span>
+<span class="font-metric-mono font-bold text-on-surface">19% (9)</span>
+</div>
+</div>
+</div>
+<!-- Top Bottleneck Junctions List -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-bold tracking-wider">Top Bottleneck Junctions</span>
+<div class="flex flex-col gap-space-xs mt-1">
+<!-- Tambaram -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-metric-mono text-label-sm font-bold text-on-surface">TBM</span>
+<span class="font-body-sm text-body-sm text-on-surface">Tambaram Jn</span>
+</div>
+<span class="font-metric-mono text-label-xs text-error font-bold">16 alerts</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 82%"></div>
+</div>
+</div>
+<!-- Basin Bridge -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-metric-mono text-label-sm font-bold text-on-surface">BBQ</span>
+<span class="font-body-sm text-body-sm text-on-surface">Basin Bridge Yard</span>
+</div>
+<span class="font-metric-mono text-label-xs text-secondary font-bold">12 alerts</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<!-- Chengalpattu -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-metric-mono text-label-sm font-bold text-on-surface">CGL</span>
+<span class="font-body-sm text-body-sm text-on-surface">Chengalpattu Jn</span>
+</div>
+<span class="font-metric-mono text-label-xs text-secondary font-bold">9 alerts</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary-tint h-full rounded-full" style="width: 46%"></div>
+</div>
+</div>
+<!-- Arakkonam -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-metric-mono text-label-sm font-bold text-on-surface">AJJ</span>
+<span class="font-body-sm text-body-sm text-on-surface">Arakkonam Jn</span>
+</div>
+<span class="font-metric-mono text-label-xs text-on-surface-variant font-bold">7 alerts</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-outline-variant h-full rounded-full" style="width: 35%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CARD 2: Passenger Multi-Channel Notification Hub -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-bold">Omni-Channel Broadcast</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Passenger Alert Gateway</h2>
+</div>
+<span class="material-symbols-outlined text-secondary text-[20px]">cell_tower</span>
+</div>
+<!-- Telemetry Pipelines -->
+<div class="flex flex-col gap-space-sm">
+<!-- WhatsApp API -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">WhatsApp Rail Alert API</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Meta Business Enterprise</span>
+</div>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-metric-mono text-label-xs text-on-surface font-bold">9,450 sent</span>
+<span class="font-label-xs text-[10px] text-secondary font-bold">99.4% Deliv</span>
+</div>
+</div>
+<!-- SMS Gateway -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">sms</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">SMS Direct (RailTel / BSNL)</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Priority 1 Shortcode</span>
+</div>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-metric-mono text-label-xs text-on-surface font-bold">4,830 sent</span>
+<span class="font-label-xs text-[10px] text-secondary font-bold">98.7% Deliv</span>
+</div>
+</div>
+<!-- Station PA/Display Sync -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">podium</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Station Display / IVRS</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">MAS, MS, TBM, CGL, AJJ</span>
+</div>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-metric-mono text-label-xs text-secondary font-bold">14 Stations</span>
+<span class="font-label-xs text-[10px] text-secondary font-semibold">SYNCED</span>
+</div>
+</div>
+</div>
+<!-- Live Message Dispatch Preview -->
+<div class="bg-surface-container-high/40 p-space-sm rounded-xl flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs uppercase font-bold text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">preview</span>
+              Live Passenger Advisory Preview
+            </span>
+<span class="font-metric-mono text-[10px] text-on-surface-variant">Dispatched 14:31</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm font-body-sm text-body-sm text-on-surface leading-relaxed">
+            “<strong class="font-semibold text-primary">Train 12637 (Pandian SF)</strong> expected dep 21:58 (+18m delay at Chennai Egmore due to suburban EMU crossover). Platform 4. We regret the inconvenience.”
+          </div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-xs text-label-xs px-1">
+<span>Target: PNRs under Chart 12637-MS</span>
+<span class="font-semibold text-on-surface">1,248 recipients</span>
+</div>
+</div>
+</div>
+<!-- CARD 3: Automated Protocol Execution Log (Audit Trail) -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase font-bold">Autonomous Dispatch</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Protocol Audit Trail</h2>
+</div>
+<span class="material-symbols-outlined text-secondary text-[20px]">history_toggle_off</span>
+</div>
+<div class="relative pl-6 flex flex-col gap-space-md before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
+<!-- Event 1 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-error ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between font-label-xs text-label-xs">
+<span class="font-metric-mono text-on-surface font-bold">14:28:12</span>
+<span class="px-1.5 py-0.2 rounded bg-error-container text-on-error-container font-semibold">SMS Outbound</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight mt-0.5">SMS delay broadcast dispatched to 1,120 passengers of 16127 Guruvayur Express.</p>
+</div>
+<!-- Event 2 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between font-label-xs text-label-xs">
+<span class="font-metric-mono text-on-surface font-bold">14:15:40</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-secondary-container font-semibold">Interlocking Telemetry</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight mt-0.5">SSI Interlocking advisory transmitted to TBM Section Controller (Switch 12A override pending).</p>
+</div>
+<!-- Event 3 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary-container ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between font-label-xs text-label-xs">
+<span class="font-metric-mono text-on-surface font-bold">14:02:18</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-semibold">Speed Protocol</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight mt-0.5">Kavach braking curve envelope adjusted for heavy rain in Villupuram chord line.</p>
+</div>
+<!-- Event 4 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between font-label-xs text-label-xs">
+<span class="font-metric-mono text-on-surface font-bold">13:48:05</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-secondary-container font-semibold">Auto-Recovery</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight mt-0.5">Jolarpettai fast-line clearance verified; 12675 recovered 8 minutes slack time.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Custom Passenger Broadcast Modal (Hidden by default) -->
+<div class="fixed inset-0 z-50 bg-primary-container/60 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="broadcastModal">
+<div class="bg-surface-container-lowest w-full max-w-xl rounded-xl shadow-xl p-space-lg flex flex-col gap-space-md animate-in fade-in zoom-in-95 duration-150">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Broadcast Custom Advisory</h3>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Target passenger PNR channels across MAS Division</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant" onclick="closeBroadcastModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="font-label-sm text-label-sm text-on-surface font-medium">Select Target Train / Section</label>
+<select class="w-full bg-surface-container-low p-space-sm rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none">
+<option>16127 / Guruvayur Express (MS → GUV) - 840 Passengers</option>
+<option>12637 / Pandian Superfast (MS → MDU) - 1,248 Passengers</option>
+<option>12842 / Coromandel Express (MAS → HWH) - 1,420 Passengers</option>
+<option>All Suburban Trains (MAS-TBM-CGL Corridor) - Est. 24,000 Commuters</option>
+</select>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="font-label-sm text-label-sm text-on-surface font-medium">Notification Channels</label>
+<div class="grid grid-cols-3 gap-space-xs">
+<label class="flex items-center gap-2 p-space-sm bg-surface-container-low rounded-lg cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span class="font-label-sm text-label-sm text-on-surface">WhatsApp</span>
+</label>
+<label class="flex items-center gap-2 p-space-sm bg-surface-container-low rounded-lg cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span class="font-label-sm text-label-sm text-on-surface">SMS (RailTel)</span>
+</label>
+<label class="flex items-center gap-2 p-space-sm bg-surface-container-low rounded-lg cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span class="font-label-sm text-label-sm text-on-surface">Station PA</span>
+</label>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="font-label-sm text-label-sm text-on-surface font-medium">Advisory Message Content</label>
+<textarea class="w-full bg-surface-container-low p-space-sm rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none resize-none" placeholder="Enter concise passenger notice. Railway standard template will format automatically..." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 bg-surface-container-low text-on-surface hover:bg-surface-container rounded-xl font-label-md text-label-md" onclick="closeBroadcastModal()">Cancel</button>
+<button class="px-space-md py-2 bg-primary text-on-primary hover:bg-inverse-surface rounded-xl font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm" onclick="executeAction('Custom advisory broadcast queued successfully across 3 channels'); closeBroadcastModal()">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Send Live Broadcast</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Toast Notification Bar (Discreet feedback container) -->
+<div class="fixed bottom-6 right-6 z-50 bg-primary text-on-primary px-space-md py-space-sm rounded-xl shadow-xl flex items-center gap-space-sm transition-all transform translate-y-24 opacity-0 pointer-events-none" id="toastNotification">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">task_alt</span>
+<span class="font-label-sm text-label-sm font-medium" id="toastMessage">Action processed successfully</span>
+</div>
+</div>
+<!-- Inline JavaScript for Reactive Filtering, Modals & Micro-interactions -->
+<script>
+  let currentCategory = 'all';
+  let currentSeverity = 'all';
+
+  function filterAlerts() {
+    const searchVal = (document.getElementById('alertSearchInput')?.value || '').toLowerCase().trim();
+    const statusVal = document.getElementById('statusSelect')?.value || 'all';
+    const alertItems = document.querySelectorAll('.alert-item');
+
+    alertItems.forEach(item => {
+      const itemCategories = item.getAttribute('data-category') || '';
+      const itemSeverity = item.getAttribute('data-severity') || '';
+      const itemStatus = item.getAttribute('data-status') || '';
+      const itemSearch = item.getAttribute('data-search') || '';
+
+      const matchCategory = (currentCategory === 'all') || itemCategories.includes(currentCategory);
+      const matchSeverity = (currentSeverity === 'all') || (itemSeverity === currentSeverity);
+      const matchStatus = (statusVal === 'all') || (itemStatus === statusVal);
+      const matchSearch = (!searchVal) || itemSearch.includes(searchVal);
+
+      if (matchCategory && matchSeverity && matchStatus && matchSearch) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  function setCategoryFilter(category, buttonEl) {
+    currentCategory = category;
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.classList.remove('bg-primary', 'text-on-primary');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface');
+    });
+    buttonEl.classList.remove('bg-surface-container-low', 'text-on-surface');
+    buttonEl.classList.add('bg-primary', 'text-on-primary');
+    filterAlerts();
+  }
+
+  function setSeverityFilter(severity, buttonEl) {
+    currentSeverity = severity;
+    document.querySelectorAll('.sev-btn').forEach(btn => {
+      btn.classList.remove('bg-secondary-fixed', 'text-on-secondary-fixed');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface');
+    });
+    buttonEl.classList.remove('bg-surface-container-low', 'text-on-surface');
+    buttonEl.classList.add('bg-secondary-fixed', 'text-on-secondary-fixed');
+    filterAlerts();
+  }
+
+  function executeAction(msg) {
+    const toast = document.getElementById('toastNotification');
+    const toastMsg = document.getElementById('toastMessage');
+    if (toast && toastMsg) {
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      }, 3500);
+    }
+  }
+
+  function markAlertResolved(btn) {
+    const card = btn.closest('.alert-item');
+    if (card) {
+      card.setAttribute('data-status', 'resolved');
+      btn.innerText = 'Resolved';
+      btn.disabled = true;
+      executeAction('Alert marked resolved and archived to Zonal Log.');
+      filterAlerts();
+    }
+  }
+
+  function handleAckAll() {
+    executeAction('All 9 active priority warnings acknowledged by Chief Controller.');
+  }
+
+  function openBroadcastModal() {
+    const modal = document.getElementById('broadcastModal');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeBroadcastModal() {
+    const modal = document.getElementById('broadcastModal');
+    if (modal) modal.classList.add('hidden');
+  }
+</script></main></div></body></html>

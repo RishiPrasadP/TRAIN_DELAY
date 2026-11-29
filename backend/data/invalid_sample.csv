@@ -1,0 +1,5 @@
+# INVALID SYNTHETIC DATASET (FOR TESTING VALIDATION REJECTIONS)
+train_number,name,origin_station_code,destination_station_code
+,Missing Number Train,MS,TBM
+99999,Missing Origin Train,NONEXISTENT_STN,TBM
+99998,Missing Destination Train,MS,INVALID_STN

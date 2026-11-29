@@ -1,0 +1,53 @@
+{
+  "categorical_features": [
+    "train_number",
+    "station_code",
+    "train_category"
+  ],
+  "numeric_features": [
+    "station_sequence",
+    "distance_from_origin_km",
+    "scheduled_dwell_minutes",
+    "prior_delay",
+    "historical_train_delay_mean",
+    "historical_station_delay_mean",
+    "route_congestion_index",
+    "signal_hold",
+    "month",
+    "day_of_week",
+    "is_weekend",
+    "is_peak_hour",
+    "is_night",
+    "is_monsoon",
+    "temperature_c",
+    "precipitation_mm",
+    "relative_humidity",
+    "wind_speed_kmh"
+  ],
+  "all_input_features": [
+    "train_number",
+    "station_code",
+    "train_category",
+    "station_sequence",
+    "distance_from_origin_km",
+    "scheduled_dwell_minutes",
+    "prior_delay",
+    "historical_train_delay_mean",
+    "historical_station_delay_mean",
+    "route_congestion_index",
+    "signal_hold",
+    "month",
+    "day_of_week",
+    "is_weekend",
+    "is_peak_hour",
+    "is_night",
+    "is_monsoon",
+    "temperature_c",
+    "precipitation_mm",
+    "relative_humidity",
+    "wind_speed_kmh"
+  ],
+  "target_regression": "delay_minutes",
+  "target_classification": "is_delayed",
+  "classification_threshold_minutes": 15.0
+}

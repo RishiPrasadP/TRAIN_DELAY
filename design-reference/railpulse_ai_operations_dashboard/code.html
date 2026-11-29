@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f8f9ff","on-surface":"#0b1c30","secondary-container":"#b3d1fd","on-tertiary-container":"#497cff","surface-container-high":"#dce9ff","on-tertiary-fixed-variant":"#003ea8","surface-variant":"#d3e4fe","secondary-fixed":"#d3e4ff","primary-container":"#0e1c2f","inverse-surface":"#213145","tertiary-fixed-dim":"#b4c5ff","on-secondary":"#ffffff","surface-container-highest":"#d3e4fe","inverse-on-surface":"#eaf1ff","on-primary-fixed":"#0e1c2f","background":"#f8f9ff","on-tertiary-fixed":"#00174b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#aac9f4","surface-container-low":"#eff4ff","surface-tint":"#525f75","primary-fixed-dim":"#bac7e1","error":"#ba1a1a","inverse-primary":"#bac7e1","tertiary":"#000000","on-primary-fixed-variant":"#3a475c","on-surface-variant":"#44474c","primary-fixed":"#d6e3fe","on-secondary-fixed":"#001c38","on-background":"#0b1c30","tertiary-container":"#00174b","surface":"#f8f9ff","tertiary-fixed":"#dbe1ff","on-secondary-fixed-variant":"#29486d","on-error-container":"#93000a","surface-container":"#e5eeff","on-tertiary":"#ffffff","error-container":"#ffdad6","on-error":"#ffffff","secondary":"#426086","on-primary-container":"#77849c","outline":"#75777d","on-secondary-container":"#3b5a7f","outline-variant":"#c5c6cd","surface-dim":"#cbdbf5","primary":"#000000","on-primary":"#ffffff"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"margin-desktop":"2rem","space-lg":"1.25rem","space-md":"0.75rem",gutter:"1rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-xl":"2rem","space-sm":"0.5rem",margin:"1rem"},fontFamily:{"label-sm":["Inter"],"headline-sm":["Inter"],"body-md":["Inter"],"metric-mono":["Inter"],"headline-xl-mobile":["Inter"],"label-xs":["Inter"],"headline-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"headline-xl":["Inter"],"headline-lg":["Inter"]},fontSize:{"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"metric-mono":["14px",{lineHeight:"20px",fontWeight:"600"}],"headline-xl-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-xs":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-primary-container text-on-primary-container z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 flex items-center gap-space-sm px-space-md bg-primary-container"><span class="material-symbols-outlined text-secondary-container text-[20px]">hub</span><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-container-lowest leading-tight tracking-tight">RailPulse AI</span><span class="font-label-xs text-label-xs text-on-primary-container uppercase tracking-wider">SR Division Dispatch</span></div></div><div class="px-space-md py-space-sm"><div class="bg-tertiary-container text-surface-container-lowest px-space-sm py-space-xs rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-secondary-fixed">MAS CORE SEC-1</span></div><span class="font-metric-mono text-metric-mono text-secondary-container">42ms</span></div></div><nav class="flex flex-col gap-space-xs px-space-sm mt-space-xs" data-active-classes="bg-secondary text-on-secondary font-headline-sm rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm transition-colors bg-secondary text-on-secondary font-headline-sm rounded-lg" data-path="overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-monitoring" href="#"><span class="material-symbols-outlined text-[18px]">train</span><span>Train Monitoring</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="ai-delay-predictions" href="#"><span class="material-symbols-outlined text-[18px]">psychology</span><span>AI Delay Predictions</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-details" href="#"><span class="material-symbols-outlined text-[18px]">alt_route</span><span>Train Details</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="alerts-notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">notifications_active</span><span>Alerts & Notifications</span></div><span class="bg-error text-on-error font-label-xs text-label-xs px-space-xs py-0.5 rounded-full">4</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="data-management" href="#"><span class="material-symbols-outlined text-[18px]">database</span><span>Data Management</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a></nav></div><div class="p-space-md bg-tertiary-container m-space-sm rounded-xl"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-[16px]">speed</span><span class="font-label-xs text-label-xs text-secondary-fixed">SR ZONAL NOC</span></div><span class="font-label-xs text-label-xs text-surface-container-lowest">24/7 LIVE</span></div><div class="mt-space-xs text-on-primary-container font-body-sm text-body-sm">MAS – MS – TBM – CGL Fast Track Active</div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="RailPulse AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDkGbBo0nOelOqt0fPRZodPSYXqmTehY2uCwcQvyJLfKRjNxYvpDo3utbh9XbAeTwB7yneUPE3eLxwrhNIr2YeEwUGxKt5Sx3LplooXnWNVfavKyxgDve9mCVHz2W8WMD5m4ZhdnnuV2YJ6TMZZHYKxZAb7Cpc5XcpAj5KFyKtnHhM73y3WMXHvEn8KL38QQ71FDyXkBr0sqNp7wLz2q4kCGBsIv4KIx-6nXtKEjjU"/><div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div><div class="hidden lg:flex items-center gap-space-xs bg-surface-container-low text-on-surface px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-secondary text-[16px]">corporate_fare</span><span class="font-label-sm text-label-sm tracking-tight">SR - Chennai Central MAS Ops Hub</span></div><div class="hidden xl:flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ML Pipeline Online • 99.4% Latency 42ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative w-64 lg:w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-low pl-9 pr-space-md py-1.5 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all" placeholder="Search train no. e.g. 12675 or station..." type="text"/></div><div class="relative flex items-center"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute -top-1 -right-1 bg-error text-on-error font-label-xs text-label-xs px-1.5 py-0.2 rounded-full leading-tight font-bold">4</span></div><div class="h-5 w-[1px] bg-outline-variant"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="hidden md:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-semibold">R. Sharma</span><span class="font-label-xs text-label-xs text-on-surface-variant">Chief Controller</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative w-full pt-16 bg-surface px-margin-desktop py-space-lg flex-1"><div class="flex flex-col w-full">
+<!-- Operational Section Header Strip -->
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md bg-surface-container-low px-space-lg py-space-md rounded-xl shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[22px]">radar</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Southern Railway Operations Center</span>
+<span class="font-label-xs text-label-xs bg-surface-container text-on-surface-variant px-space-xs py-0.5 rounded">ZONE-SR</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Chennai Division Dispatch Quad (MAS • MS • TBM • CGL)</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant font-medium">Shift: 14:00 – 22:00</span>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-lg shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+<span class="font-label-xs text-label-xs text-on-surface font-semibold">128 Active Corridors</span>
+</div>
+<div class="flex items-center gap-space-xs bg-primary text-on-primary px-space-md py-space-xs rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-secondary-fixed">model_training</span>
+<span class="font-label-xs text-label-xs text-surface-container-lowest font-medium">ML Inference Sync 30s</span>
+</div>
+</div>
+</div>
+<!-- Primary Stat Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-desktop mt-space-lg">
+<!-- Stat 1: Total Trains -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+<div class="flex items-start justify-between">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant font-semibold">Total Monitored</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">train</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">142</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Rakes</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">trending_up</span>
+<span class="font-label-xs text-label-xs text-secondary font-semibold">+4.2%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">vs previous operating cycle</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-md overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 88%;"></div>
+</div>
+</div>
+<!-- Stat 2: On-Time Trains -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+<div class="flex items-start justify-between">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant font-semibold">On-Time Regularity</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">116</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ 142 Runs</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-xs">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-semibold">81.7% Efficiency</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Optimal Flow</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-md overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 81.7%;"></div>
+</div>
+</div>
+<!-- Stat 3: Delayed Trains -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+<div class="flex items-start justify-between">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant font-semibold">Advisory & Delayed</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">26</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Impacted</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-xs">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-semibold">18.3% Active</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">8 Critical Junctions</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-md overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 18.3%;"></div>
+</div>
+</div>
+<!-- Stat 4: Average Predicted Delay -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+<div class="flex items-start justify-between">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant font-semibold">Avg Predicted Latency</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">pace</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">14.2</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-medium">Mins</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">arrow_downward</span>
+<span class="font-label-xs text-label-xs text-secondary font-semibold">-3.8 min</span>
+<span class="font-label-xs text-label-xs bg-surface-container px-space-xs py-0.5 rounded text-on-surface">ML Conf: 94.6%</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-md overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 62%;"></div>
+</div>
+</div>
+</div>
+<!-- Operational Visualizations Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop mt-space-lg">
+<!-- Left Column: Hourly Delay Statistics & Peak Bottlenecks (7 Cols) -->
+<div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Train Delay Statistics & Hourly Trends</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Scheduled vs Predicted vs Actual Throughput (06:00 – 22:00 IST)</span>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-variant"></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Scheduled</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Predicted ML</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Observed</span>
+</div>
+</div>
+</div>
+<!-- Junction Alert Callout -->
+<div class="flex items-center justify-between bg-surface-container-low px-space-md py-space-xs rounded-lg my-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-secondary">hub</span>
+<span class="font-label-sm text-label-sm text-on-surface">Critical Zone: Basin Bridge Junction (BBQ) Approach</span>
+</div>
+<span class="font-label-xs text-label-xs bg-surface-container-lowest text-on-surface px-space-xs py-0.5 rounded shadow-sm font-semibold">17:30 Peak EMU Concurrency</span>
+</div>
+<!-- Inline Area & Sparkline Chart -->
+<div class="relative w-full h-56 pt-space-xs">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 640 200">
+<defs>
+<lineargradient id="predictedGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#426086" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#426086" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="actualGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#0b1c30" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#0b1c30" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Lines -->
+<line stroke="#eff4ff" stroke-width="1" x1="0" x2="640" y1="40" y2="40"></line>
+<line stroke="#eff4ff" stroke-width="1" x1="0" x2="640" y1="90" y2="90"></line>
+<line stroke="#eff4ff" stroke-width="1" x1="0" x2="640" y1="140" y2="140"></line>
+<line stroke="#eff4ff" stroke-width="1" x1="0" x2="640" y1="180" y2="180"></line>
+<!-- Basin Bridge Alert Column Highlight -->
+<rect fill="#dce9ff" height="160" opacity="0.45" rx="4" width="70" x="420" y="20"></rect>
+<text fill="#426086" font-family="Inter" font-size="9" font-weight="600" text-anchor="middle" x="455" y="16">BBQ PEAK</text>
+<!-- Scheduled Base Path (Smooth dashed baseline) -->
+<path d="M 0,165 Q 80,160 160,158 T 320,150 T 480,145 T 640,150" fill="none" stroke="#bac7e1" stroke-dasharray="4,4" stroke-width="2"></path>
+<!-- Predicted Fill & Curve -->
+<path d="M 0,160 C 80,150 140,135 220,120 C 300,105 380,85 450,45 C 520,70 580,110 640,130 L 640,180 L 0,180 Z" fill="url(#predictedGrad)"></path>
+<path d="M 0,160 C 80,150 140,135 220,120 C 300,105 380,85 450,45 C 520,70 580,110 640,130" fill="none" stroke="#426086" stroke-width="2.5"></path>
+<!-- Actual Observed Fill & Curve (Live up to 18:00 point) -->
+<path d="M 0,162 C 80,152 140,138 220,125 C 300,108 380,92 450,55 L 450,180 L 0,180 Z" fill="url(#actualGrad)"></path>
+<path d="M 0,162 C 80,152 140,138 220,125 C 300,108 380,92 450,55" fill="none" stroke="#0b1c30" stroke-width="3"></path>
+<!-- High Impact Node Marker at BBQ Junction -->
+<circle cx="450" cy="55" fill="#0b1c30" r="5" stroke="#ffffff" stroke-width="2"></circle>
+<circle cx="450" cy="45" fill="#426086" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+<!-- Tooltip overlay card -->
+<div class="absolute top-2 left-1/2 -translate-x-12 bg-primary-container text-surface-container-lowest px-space-sm py-space-xs rounded shadow-md pointer-events-none">
+<div class="font-label-xs text-label-xs text-secondary-container">17:30 Node BBQ</div>
+<div class="font-metric-mono text-metric-mono leading-tight">+18.4m Est. Shift</div>
+</div>
+</div>
+<!-- X-Axis Timeline Markers -->
+<div class="flex justify-between items-center px-space-xs pt-space-xs text-on-surface-variant font-label-xs text-label-xs">
+<span>06:00</span>
+<span>08:00</span>
+<span>10:00</span>
+<span>12:00</span>
+<span>14:00</span>
+<span>16:00</span>
+<span class="font-bold text-on-surface">18:00 (NOW)</span>
+<span>20:00</span>
+<span>22:00</span>
+</div>
+</div>
+<!-- Right Column: Punctuality Breakdown & Active Bottlenecks (5 Cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Fleet Punctuality Breakdown</h2>
+<span class="material-symbols-outlined text-secondary text-[20px]">pie_chart</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Classified by operational variance windows</span>
+<!-- Donut & Legend Container -->
+<div class="flex flex-col sm:flex-row items-center justify-around gap-space-md my-space-md">
+<!-- SVG Donut Chart -->
+<div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<!-- Background Circle -->
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5"></path>
+<!-- On-Time: 81.7% -->
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="81.7, 100" stroke-linecap="round" stroke-width="4.5"></path>
+<!-- Minor Delay: 11.3% offset -->
+<path class="text-secondary-fixed-dim" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="11.3, 100" stroke-dashoffset="-81.7" stroke-width="4.5"></path>
+<!-- Severe Delay: 7% offset -->
+<path class="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="7, 100" stroke-dashoffset="-93" stroke-width="4.5"></path>
+</svg>
+<div class="absolute flex flex-col items-center justify-center text-center">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">81.7%</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase">Punctual</span>
+</div>
+</div>
+<!-- Donut Legend -->
+<div class="flex flex-col gap-space-xs w-full max-w-[170px]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded bg-secondary"></span>
+<span class="font-label-xs text-label-xs text-on-surface font-medium">On-Time (MAS/MS)</span>
+</div>
+<span class="font-metric-mono text-metric-mono text-on-surface">81.7%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded bg-secondary-fixed-dim"></span>
+<span class="font-label-xs text-label-xs text-on-surface font-medium">Minor (1–15m)</span>
+</div>
+<span class="font-metric-mono text-metric-mono text-on-surface">11.3%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded bg-surface-variant"></span>
+<span class="font-label-xs text-label-xs text-on-surface font-medium">Moderate (16–30m)</span>
+</div>
+<span class="font-metric-mono text-metric-mono text-on-surface">5.0%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded bg-primary-container"></span>
+<span class="font-label-xs text-label-xs text-on-surface font-medium">Severe (>30m)</span>
+</div>
+<span class="font-metric-mono text-metric-mono text-on-surface">2.0%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Critical Bottleneck Badges -->
+<div class="bg-surface-container-low p-space-md rounded-xl">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant font-semibold block mb-space-xs">Identified SR Throttle Points</span>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-1.5 rounded">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">alt_route</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Basin Bridge Jct (MAS Quad)</span>
+</div>
+<span class="font-label-xs text-label-xs bg-surface-container-high px-space-xs py-0.5 rounded text-on-surface font-semibold">14 Trains Queued</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-1.5 rounded">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">alt_route</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Arakkonam Jct (AJJ Feed)</span>
+</div>
+<span class="font-label-xs text-label-xs bg-surface-container-high px-space-xs py-0.5 rounded text-on-surface font-semibold">6 Trains Queued</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-1.5 rounded">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">alt_route</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Chengalpattu Jct (CGL Outer)</span>
+</div>
+<span class="font-label-xs text-label-xs bg-surface-container-high px-space-xs py-0.5 rounded text-on-surface font-semibold">3 Trains Queued</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Telemetry & Train Activity Table Section -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg mt-space-lg flex flex-col">
+<!-- Header with dynamic search/status filter info -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Live Corridor Telemetry & Delay Predictions</h2>
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Real-time ML inference for Southern Railway active section lines</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="bg-surface-container-low px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">filter_list</span>
+<span class="font-label-xs text-label-xs text-on-surface font-medium">Showing 6 High-Priority Rakes</span>
+</div>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface p-1.5 rounded-lg transition-colors flex items-center justify-center" title="Refresh Live Stream">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- Telemetry Table -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
+<th class="py-space-sm px-space-md font-semibold">Train No.</th>
+<th class="py-space-sm px-space-md font-semibold">Train Name</th>
+<th class="py-space-sm px-space-md font-semibold">Origin → Terminus</th>
+<th class="py-space-sm px-space-md font-semibold">Sched. Arr</th>
+<th class="py-space-sm px-space-md font-semibold">Predicted Arr</th>
+<th class="py-space-sm px-space-md font-semibold">Variance</th>
+<th class="py-space-sm px-space-md font-semibold">Active Model</th>
+<th class="py-space-sm px-space-md font-semibold">Status</th>
+<th class="py-space-sm px-space-md font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-body-sm font-body-sm">
+<!-- Row 1: Kovai Superfast Express -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">12675</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Kovai Superfast Express</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SR / SF Corridor</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MAS (Chennai)</span>
+<span class="text-on-surface-variant">→</span>
+<span>CBE (Coimbatore)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">06:10</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">06:10</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-secondary">0 min</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">Random Forest</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> On-Time
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Pandian Superfast Express -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">12637</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Pandian Superfast Express</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SR / Fast Intercity</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MS (Egmore)</span>
+<span class="text-on-surface-variant">→</span>
+<span>MDU (Madurai)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">21:40</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">21:58</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">+18 mins</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">XGBoost v3</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Delayed
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Mysuru Shatabdi Express -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">12007</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Mysuru Shatabdi Express</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SR / High Priority</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MAS (Chennai)</span>
+<span class="text-on-surface-variant">→</span>
+<span>MYS (Mysuru)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">06:00</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">06:04</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-secondary-fixed-variant">+4 mins</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">Random Forest</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Minor (+4m)
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Guruvayur Express -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">16127</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Guruvayur Express</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SR / Long Haul</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MS (Egmore)</span>
+<span class="text-on-surface-variant">→</span>
+<span>GUV (Guruvayur)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">09:45</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">10:27</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-bold">+42 mins</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">XGBoost v3</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-highest text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Severe Delay
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Hyderabad Superfast Exp -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">12603</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Hyderabad Superfast Exp</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SCR Inter-Zonal</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MAS (Chennai)</span>
+<span class="text-on-surface-variant">→</span>
+<span>HYB (Hyderabad)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">16:45</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">16:48</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-secondary-fixed-variant">+3 mins</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">Random Forest</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> On-Time
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 6: Chennai Beach - Tambaram EMU -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors group">
+<td class="py-space-sm px-space-md">
+<span class="font-metric-mono text-metric-mono font-bold text-on-surface">40001</span>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="font-label-md text-label-md font-medium text-on-surface">Chennai Beach – Tambaram EMU</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SR Suburban Commuter</span>
+</td>
+<td class="py-space-sm px-space-md text-on-surface">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span>MSB (Beach)</span>
+<span class="text-on-surface-variant">→</span>
+<span>TBM (Tambaram)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface-variant">14:15</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-on-surface font-semibold">14:22</td>
+<td class="py-space-sm px-space-md font-metric-mono text-metric-mono text-secondary-fixed-variant">+7 mins</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container-high text-on-surface px-space-xs py-0.5 rounded font-mono">XGBoost Light</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-label-xs text-label-xs bg-surface-container text-on-surface px-space-sm py-0.5 rounded font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim"></span> Minor (+7m)
+              </span>
+</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-1 rounded shadow-sm transition-colors inline-flex items-center gap-1">
+<span>Track</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Operational Control Footer Bar -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md bg-surface-container-low px-space-lg py-space-md rounded-xl shadow-sm mt-space-lg">
+<!-- Filter Pills -->
+<div class="flex flex-wrap items-center gap-space-xs w-full sm:w-auto">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant mr-space-xs font-semibold">Corridor Filter:</span>
+<button class="bg-primary text-on-primary font-label-xs text-label-xs px-space-md py-1.5 rounded-lg shadow-sm font-semibold transition-all">All Zones</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-xs text-label-xs px-space-md py-1.5 rounded-lg shadow-sm transition-all">Chennai Central Hub (MAS)</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-xs text-label-xs px-space-md py-1.5 rounded-lg shadow-sm transition-all">Egmore Hub (MS)</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-xs text-label-xs px-space-md py-1.5 rounded-lg shadow-sm transition-all">Suburban Line (MSB–TBM)</button>
+</div>
+<!-- Actions Right -->
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-xs text-label-xs px-space-md py-2 rounded-lg shadow-sm transition-all inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export Shift Dispatch CSV</span>
+</button>
+<button class="bg-primary hover:bg-inverse-surface text-on-primary font-label-xs text-label-xs px-space-md py-2 rounded-lg shadow-sm transition-all inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">print</span>
+<span>Generate Daily Dispatch Report</span>
+</button>
+</div>
+</div>
+</div></main></div></body></html>

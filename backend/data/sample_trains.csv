@@ -1,0 +1,9 @@
+# SYNTHETIC DEMO DATASET - SOUTHERN RAILWAY MONITORED FLEET
+train_number,name,train_type,priority,origin_station_code,destination_station_code,distance_km,max_mps,coaches_info,loco_info,route_name
+12637,Pandian Superfast Express,Superfast Express,HIGH-PRIORITY,MS,MDU,497.0,110,16 Coaches (LHB),WAP-7 #30412 RPM,Chord Line DN
+20607,Vande Bharat Express,Vande Bharat,TOP-PRIORITY,MAS,MYS,496.0,130,16 Coaches (Executive/Chair),Trainset 16 Car,MAS → MYS via KPD
+12675,Kovai Superfast Express,Superfast Express,HIGH-PRIORITY,MAS,CBE,495.0,110,22 Coaches (LHB),WAP-7 #30388 ED,MAS → CBE via AJJ
+12007,Mysuru Shatabdi Express,Shatabdi Express,HIGH-PRIORITY,MAS,MYS,496.0,130,14 Coaches (LHB),WAP-7 #30219 RPM,MAS → MYS Fast Corridor
+16127,Guruvayur Express,Mail / Express,STANDARD,MS,VM,159.0,100,24 Coaches (ICF),WAP-4 #22671 AJJ,MS → GUV Mainline
+40001,Chennai Beach - Tambaram EMU Local,Suburban EMU,COMMUTER,MS,TBM,29.0,80,12 Coaches (3-Phase EMU),BEML 3-Phase EMU Rake,Suburban Slow Line DN
+12842,Coromandel Express,Superfast Express,HIGH-PRIORITY,MAS,HWH,1662.0,130,22 Coaches (LHB),WAP-7 #30489 SRC,East Coast Trunk UP

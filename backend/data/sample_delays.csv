@@ -1,0 +1,15 @@
+# SYNTHETIC DEMO DATASET - HISTORICAL DELAYS (FOR TRAINING & EVALUATION)
+train_number,station_code,arrival_delay_minutes,departure_delay_minutes,weather_condition,delay_reason,source_type
+12637,MS,0.0,2.0,Clear,Platform turnaround slack,SYNTHETIC_DEMO
+12637,MBM,4.0,4.0,Clear,Commuter headway hold,SYNTHETIC_DEMO
+12637,TBM,18.0,18.0,Clear,Preceding EMU headway conflict,SYNTHETIC_DEMO
+12637,CGL,12.0,12.0,Light Rain,Single line speed recovery,SYNTHETIC_DEMO
+12637,VM,4.0,4.0,Clear,Chord line clear green corridor,SYNTHETIC_DEMO
+20607,MAS,0.0,0.0,Clear,On-time departure,SYNTHETIC_DEMO
+20607,KPD,0.0,0.0,Clear,On-time green aspect,SYNTHETIC_DEMO
+16127,MS,5.0,5.0,Clear,Late shunting rake,SYNTHETIC_DEMO
+16127,CGL,42.0,42.0,Heavy Rain,Track circuit relay interlocking fault,SYNTHETIC_DEMO
+40001,MS,4.0,4.0,Clear,Peak passenger boarding dwell,SYNTHETIC_DEMO
+40001,TBM,8.0,8.0,Clear,Platform clearance queue,SYNTHETIC_DEMO
+12675,MAS,0.0,0.0,Clear,On-time departure,SYNTHETIC_DEMO
+12675,AJJ,0.0,0.0,Clear,Signal cleared,SYNTHETIC_DEMO

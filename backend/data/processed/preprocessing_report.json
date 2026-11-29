@@ -1,0 +1,28 @@
+{
+  "pipeline_execution_time": "2026-11-25T15:37:06.191850+00:00",
+  "input_records": 7966,
+  "duplicates_removed": 0,
+  "cancelled_journeys_excluded": 0,
+  "diverted_journeys_excluded": 161,
+  "unrecorded_telemetry_excluded": 203,
+  "outliers_clipped": 0,
+  "final_modeling_records": 7602,
+  "target_delay_minutes": {
+    "mean": 13.201257563798999,
+    "std": 12.636342728625277,
+    "min": 0.0,
+    "max": 92.94,
+    "median": 10.14
+  },
+  "target_is_delayed_distribution": {
+    "on_time_or_minor_under_15m": 4946,
+    "delayed_over_15m": 2656,
+    "delayed_percentage": 34.9381741646935
+  },
+  "artifacts_generated": [
+    "railway_cleaned.parquet",
+    "regression_dataset.parquet",
+    "classification_dataset.parquet",
+    "preprocessing_report.json"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "dataset_name": "Indian Railways Delays Dataset (Corridor Collection)",
+  "source": "https://huggingface.co/datasets/pjay-in/indian-railways-delays",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "total_records": 7966,
+  "configurations": {
+    "2026_NTES": 2575,
+    "2025_2026_HISTORICAL": 5391
+  },
+  "missing_delay_count": 210,
+  "generated_timestamp": "2026-11-25T15:37:06.125061+00:00"
+}

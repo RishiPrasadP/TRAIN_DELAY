@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f8f9ff","on-surface":"#0b1c30","secondary-container":"#b3d1fd","on-tertiary-container":"#497cff","surface-container-high":"#dce9ff","on-tertiary-fixed-variant":"#003ea8","surface-variant":"#d3e4fe","secondary-fixed":"#d3e4ff","primary-container":"#0e1c2f","inverse-surface":"#213145","tertiary-fixed-dim":"#b4c5ff","on-secondary":"#ffffff","surface-container-highest":"#d3e4fe","inverse-on-surface":"#eaf1ff","on-primary-fixed":"#0e1c2f","background":"#f8f9ff","on-tertiary-fixed":"#00174b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#aac9f4","surface-container-low":"#eff4ff","surface-tint":"#525f75","primary-fixed-dim":"#bac7e1","error":"#ba1a1a","inverse-primary":"#bac7e1","tertiary":"#000000","on-primary-fixed-variant":"#3a475c","on-surface-variant":"#44474c","primary-fixed":"#d6e3fe","on-secondary-fixed":"#001c38","on-background":"#0b1c30","tertiary-container":"#00174b","surface":"#f8f9ff","tertiary-fixed":"#dbe1ff","on-secondary-fixed-variant":"#29486d","on-error-container":"#93000a","surface-container":"#e5eeff","on-tertiary":"#ffffff","error-container":"#ffdad6","on-error":"#ffffff","secondary":"#426086","on-primary-container":"#77849c","outline":"#75777d","on-secondary-container":"#3b5a7f","outline-variant":"#c5c6cd","surface-dim":"#cbdbf5","primary":"#000000","on-primary":"#ffffff"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"margin-desktop":"2rem","space-lg":"1.25rem","space-md":"0.75rem",gutter:"1rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-xl":"2rem","space-sm":"0.5rem",margin:"1rem"},fontFamily:{"label-sm":["Inter"],"headline-sm":["Inter"],"body-md":["Inter"],"metric-mono":["Inter"],"headline-xl-mobile":["Inter"],"label-xs":["Inter"],"headline-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"headline-xl":["Inter"],"headline-lg":["Inter"]},fontSize:{"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"metric-mono":["14px",{lineHeight:"20px",fontWeight:"600"}],"headline-xl-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-xs":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-primary-container text-on-primary-container z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 flex items-center gap-space-sm px-space-md bg-primary-container"><span class="material-symbols-outlined text-secondary-container text-[20px]">hub</span><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-container-lowest leading-tight tracking-tight">RailPulse AI</span><span class="font-label-xs text-label-xs text-on-primary-container uppercase tracking-wider">SR Division Dispatch</span></div></div><div class="px-space-md py-space-sm"><div class="bg-tertiary-container text-surface-container-lowest px-space-sm py-space-xs rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-secondary-fixed">MAS CORE SEC-1</span></div><span class="font-metric-mono text-metric-mono text-secondary-container">42ms</span></div></div><nav class="flex flex-col gap-space-xs px-space-sm mt-space-xs" data-active-classes="bg-secondary text-on-secondary font-headline-sm rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-monitoring" href="#"><span class="material-symbols-outlined text-[18px]">train</span><span>Train Monitoring</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm transition-colors bg-secondary text-on-secondary font-headline-sm rounded-lg" data-path="ai-delay-predictions" href="#"><span class="material-symbols-outlined text-[18px]">psychology</span><span>AI Delay Predictions</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="train-details" href="#"><span class="material-symbols-outlined text-[18px]">alt_route</span><span>Train Details</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="alerts-notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">notifications_active</span><span>Alerts & Notifications</span></div><span class="bg-error text-on-error font-label-xs text-label-xs px-space-xs py-0.5 rounded-full">4</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="data-management" href="#"><span class="material-symbols-outlined text-[18px]">database</span><span>Data Management</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-primary-container hover:bg-inverse-surface hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a></nav></div><div class="p-space-md bg-tertiary-container m-space-sm rounded-xl"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-[16px]">speed</span><span class="font-label-xs text-label-xs text-secondary-fixed">SR ZONAL NOC</span></div><span class="font-label-xs text-label-xs text-surface-container-lowest">24/7 LIVE</span></div><div class="mt-space-xs text-on-primary-container font-body-sm text-body-sm">MAS – MS – TBM – CGL Fast Track Active</div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="RailPulse AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDkGbBo0nOelOqt0fPRZodPSYXqmTehY2uCwcQvyJLfKRjNxYvpDo3utbh9XbAeTwB7yneUPE3eLxwrhNIr2YeEwUGxKt5Sx3LplooXnWNVfavKyxgDve9mCVHz2W8WMD5m4ZhdnnuV2YJ6TMZZHYKxZAb7Cpc5XcpAj5KFyKtnHhM73y3WMXHvEn8KL38QQ71FDyXkBr0sqNp7wLz2q4kCGBsIv4KIx-6nXtKEjjU"/><div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div><div class="hidden lg:flex items-center gap-space-xs bg-surface-container-low text-on-surface px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-secondary text-[16px]">corporate_fare</span><span class="font-label-sm text-label-sm tracking-tight">SR - Chennai Central MAS Ops Hub</span></div><div class="hidden xl:flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ML Pipeline Online • 99.4% Latency 42ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative w-64 lg:w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-low pl-9 pr-space-md py-1.5 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all" placeholder="Search train no. e.g. 12675 or station..." type="text"/></div><div class="relative flex items-center"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute -top-1 -right-1 bg-error text-on-error font-label-xs text-label-xs px-1.5 py-0.2 rounded-full leading-tight font-bold">4</span></div><div class="h-5 w-[1px] bg-outline-variant"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="hidden md:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-semibold">R. Sharma</span><span class="font-label-xs text-label-xs text-on-surface-variant">Chief Controller</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative w-full pt-16 bg-surface px-margin-desktop py-space-lg flex-1"><div class="flex flex-col w-full gap-space-lg pb-12">
+<!-- Top Banner / Intelligence Engine Header -->
+<div class="relative overflow-hidden bg-primary-container text-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<div class="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none flex items-center justify-end pr-6">
+<svg class="h-48 w-48 text-secondary-fixed" fill="none" stroke="currentColor" viewbox="0 0 200 200">
+<circle cx="100" cy="100" r="80" stroke-dasharray="4 6" stroke-width="1.5"></circle>
+<circle cx="100" cy="100" r="50" stroke-width="1.5"></circle>
+<circle cx="100" cy="100" r="20" stroke-width="2"></circle>
+<path d="M100 20 L100 180 M20 100 L180 100" stroke-dasharray="2 4" stroke-width="1"></path>
+</svg>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md relative z-10">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-xs">
+<span class="flex h-2 w-2 rounded-full bg-secondary-container animate-ping"></span>
+<span class="font-label-xs text-label-xs uppercase tracking-widest text-secondary-fixed">AI Engine Online • SR-MAS Hub Cluster</span>
+<span class="text-on-primary-container text-label-xs">/</span>
+<span class="font-metric-mono text-label-xs text-on-primary-container">Inference Pipeline v3.28</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-surface-container-lowest tracking-tight">
+          AI Delay Prediction Engine • Machine Learning Inference Lab
+        </h1>
+<p class="font-body-md text-body-md text-on-primary-container">
+          Dual-model ensemble (Random Forest & XGBoost v3.2) trained on 5 years of Southern Railway schedule logs, interlocking signal states, weather telemetry, and passenger load indexes.
+        </p>
+</div>
+<div class="flex flex-row lg:flex-col items-start lg:items-end justify-between gap-space-xs bg-tertiary-container/80 backdrop-blur-md px-space-md py-space-sm rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary-container">neurology</span>
+<span class="font-label-sm text-label-sm text-surface-container-lowest">Ensemble Weights</span>
+</div>
+<div class="font-metric-mono text-metric-mono text-secondary-fixed">RF 0.46 : XGB 0.54</div>
+<div class="font-label-xs text-label-xs text-on-primary-container">Last synced: 24 Oct 21:35:12</div>
+</div>
+</div>
+</div>
+<!-- Primary Interactive Grid (Left Form : Right Prediction Result) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column (Interactive Prediction Form) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">tune</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Telemetry Inputs & Parameters</span>
+</div>
+<span class="font-label-xs text-label-xs bg-surface-container-low text-secondary px-space-xs py-0.5 rounded-full">REALTIME SYNC</span>
+</div>
+<!-- Train Search & Selection -->
+<div class="flex flex-col gap-space-xs relative">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Train Identity</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">train</span>
+<input class="w-full bg-surface-container-low pl-9 pr-space-md py-2 rounded-lg font-metric-mono text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest transition-all" id="train-input" type="text" value="12637"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">check_circle</span>
+</div>
+<!-- Auto-complete display pill -->
+<div class="bg-surface-container px-space-md py-space-xs rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-sm text-secondary font-bold">12637</span>
+<span class="font-label-sm text-label-sm text-on-surface">Pandian Superfast Express</span>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">MS → MDU</span>
+</div>
+</div>
+<!-- Origin and Destination Stations -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Source Node</label>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col">
+<span class="font-label-xs text-label-xs text-secondary font-semibold">MS ORIGIN</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Chennai Egmore</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">Platform 4</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Destination Node</label>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col">
+<span class="font-label-xs text-label-xs text-secondary font-semibold">MDU TERMINUS</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Madurai Junction</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">Distance: 497 km</span>
+</div>
+</div>
+</div>
+<!-- Journey Date & Departure Slot -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Journey Date</label>
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-2 rounded-lg text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>
+<span class="truncate">Today, 24 Oct 2024</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Departure Slot</label>
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-2 rounded-lg text-on-surface font-metric-mono text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+<span class="truncate">21:40 (Peak)</span>
+</div>
+</div>
+</div>
+<!-- Model Architecture Selector -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">ML Model Architecture</label>
+<span class="font-label-xs text-label-xs text-secondary">AUC-ROC: 0.962</span>
+</div>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-low p-1 rounded-xl">
+<button class="bg-primary text-on-primary py-1.5 px-space-xs rounded-lg font-label-xs text-label-xs flex flex-col items-center justify-center transition-all shadow-sm">
+<span>Ensemble</span>
+<span class="text-[9px] opacity-80 uppercase tracking-tighter">Recommended</span>
+</button>
+<button class="bg-transparent text-on-surface py-1.5 px-space-xs rounded-lg font-label-xs text-label-xs flex flex-col items-center justify-center hover:bg-surface transition-all">
+<span>XGBoost v3.2</span>
+<span class="text-[9px] text-on-surface-variant uppercase tracking-tighter">Speed (12ms)</span>
+</button>
+<button class="bg-transparent text-on-surface py-1.5 px-space-xs rounded-lg font-label-xs text-label-xs flex flex-col items-center justify-center hover:bg-surface transition-all">
+<span>Random Forest</span>
+<span class="text-[9px] text-on-surface-variant uppercase tracking-tighter">Variance Est.</span>
+</button>
+</div>
+</div>
+<!-- Weather Scenario Override Input -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-xs text-label-xs uppercase text-on-surface-variant">Weather Telemetry Stream</label>
+<span class="font-metric-mono text-label-xs text-error font-medium">Telemetry Alert: VM</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">rainy</span>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-body-sm text-body-sm text-on-surface truncate font-medium">Moderate Rain at Villupuram (28mm/hr)</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">Wind 14km/h • Visibility 2.4km • Track Friction Coeff: 0.38</span>
+</div>
+<button class="text-secondary hover:text-on-surface p-1 rounded-lg">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Run Inference Primary Button -->
+<button class="relative group overflow-hidden bg-primary text-on-primary py-3 px-space-lg rounded-xl font-headline-sm text-headline-sm flex items-center justify-center gap-space-sm hover:bg-inverse-surface transition-all shadow-md active:scale-[0.99]" id="run-inference-btn">
+<span class="absolute inset-0 bg-secondary-container/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none"></span>
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary-container"></span>
+</span>
+<span class="tracking-wide">Run AI Delay Inference</span>
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</button>
+</div>
+<!-- Historical Accuracy Metric Tile -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[24px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Model Confidence Envelope</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Validated on 14,820 Chennai-Madurai runs</span>
+</div>
+</div>
+<span class="font-metric-mono text-headline-sm text-secondary font-bold">98.1%</span>
+</div>
+</div>
+<!-- Right Column (Prediction Result Card & Visual Explainability) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Prediction Result Card (Active State) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md relative overflow-hidden">
+<!-- Header Strip -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-xs gap-space-xs">
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-secondary font-bold">Inference Result Generated</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Prediction Outcome: #12637 Pandian SF</h2>
+</div>
+<div class="flex items-center gap-space-xs self-start sm:self-auto">
+<span class="px-space-sm py-1 bg-surface-container-high text-on-surface font-label-xs text-label-xs rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              MAS-MDU Mainline
+            </span>
+<span class="px-space-sm py-1 bg-amber-50 text-amber-900 border border-amber-200 font-label-xs text-label-xs rounded-full font-bold">
+              Medium Risk Classification
+            </span>
+</div>
+</div>
+<!-- Big Highlight Metric Row -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md bg-surface-container-low p-space-md rounded-xl items-center">
+<!-- Primary Predicted Delay -->
+<div class="md:col-span-5 flex flex-col">
+<span class="font-label-xs text-label-xs uppercase text-on-surface-variant font-medium">Estimated Departure Delta</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-headline-xl text-[44px] leading-tight font-extrabold text-amber-700 tracking-tight">+18</span>
+<span class="font-headline-md text-headline-md text-amber-800 font-bold">Minutes</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Expected recovery window: 45 min post-VM</span>
+</div>
+<!-- Schedule Comparison -->
+<div class="md:col-span-4 flex flex-col justify-center py-2 md:py-0">
+<div class="flex items-center justify-between text-body-sm">
+<span class="font-label-xs text-label-xs uppercase text-on-surface-variant">Scheduled:</span>
+<span class="font-metric-mono text-body-md text-on-surface line-through decoration-error">21:40</span>
+</div>
+<div class="flex items-center justify-between text-body-sm mt-1">
+<span class="font-label-xs text-label-xs uppercase text-secondary font-bold">Predicted:</span>
+<span class="font-metric-mono text-headline-sm text-on-surface font-bold">21:58</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-amber-600 h-full w-[65%] rounded-full"></div>
+</div>
+</div>
+<!-- Circular Radial Delay Probability -->
+<div class="md:col-span-3 flex flex-col items-center justify-center">
+<div class="relative w-20 h-20 flex items-center justify-center">
+<svg class="w-20 h-20 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-amber-600" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="87.4, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<div class="absolute flex flex-col items-center justify-center">
+<span class="font-metric-mono text-label-md text-on-surface font-bold">87.4%</span>
+<span class="font-label-xs text-[9px] uppercase tracking-tighter text-on-surface-variant">P > 10m</span>
+</div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant text-center mt-1 font-medium">Likelihood > 10m Delay</span>
+</div>
+</div>
+<!-- Model Verification Pill -->
+<div class="flex items-center gap-space-xs bg-surface-container px-space-md py-space-xs rounded-lg">
+<span class="material-symbols-outlined text-secondary text-[16px]">model_training</span>
+<span class="font-label-xs text-label-xs text-on-surface">
+            Executed with <strong class="font-semibold">XGBoost v3.2 + Random Forest Classifier</strong>
+</span>
+<span class="text-on-surface-variant text-label-xs">•</span>
+<span class="font-metric-mono text-label-xs text-secondary font-bold">Confidence Score: 94.2%</span>
+</div>
+<!-- Section Visual Feature Contribution Breakdown (SHAP Analysis) -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">bar_chart</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">SHAP / Feature Contribution Analysis</span>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Total Delay: +18.0 min</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Breakdown of contributing operational and environmental telemetry features that drive the +18 minute outcome:
+          </p>
+<div class="flex flex-col gap-space-md mt-1">
+<!-- Feature 1: Tambaram/Chengalpattu Congestion -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-label-sm">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">1. Station Congestion at Tambaram (TBM) & Chengalpattu (CGL)</span>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-sm text-error font-bold">+9 mins</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">(45%)</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full transition-all duration-500" style="width: 45%;"></div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">3 local EMU commuter rakes occupying down-fast platforms</span>
+</div>
+<!-- Feature 2: Monsoon Wetness / Villupuram -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-label-sm">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">2. Weather / Monsoon Track Wetness (Villupuram Section)</span>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-sm text-error font-bold">+5 mins</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">(28%)</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full transition-all duration-500" style="width: 28%;"></div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Braking distance elongation curve enforced by SR speed restriction #44/B</span>
+</div>
+<!-- Feature 3: Freight Train Precedence -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-label-sm">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">3. Preceding Freight Train Precedence (Block Section 14B)</span>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-sm text-error font-bold">+3 mins</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">(17%)</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full transition-all duration-500" style="width: 17%;"></div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">CONCOR container rake #BCN-48 clearing section at 42 km/h</span>
+</div>
+<!-- Feature 4: Peak Passenger Rush -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-label-sm">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">4. Time of Day Peak Passenger Rush</span>
+<div class="flex items-center gap-space-xs">
+<span class="font-metric-mono text-label-sm text-error font-bold">+1 min</span>
+<span class="font-metric-mono text-label-xs text-on-surface-variant">(10%)</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full transition-all duration-500" style="width: 10%;"></div>
+</div>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Dwell time buffer exceeded at MS boarding platform</span>
+</div>
+</div>
+</div>
+<!-- AI Recommendation & Controller Advisory Panel -->
+<div class="bg-primary-container text-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-sm mt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">smart_toy</span>
+<span class="font-headline-sm text-headline-sm text-surface-container-lowest">AI Controller Action Plan</span>
+</div>
+<span class="bg-secondary-container text-primary-container font-label-xs text-label-xs px-2 py-0.5 rounded font-bold uppercase">Dynamic Dispatch Plan</span>
+</div>
+<div class="bg-tertiary-container/90 p-space-sm rounded-lg flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px] mt-0.5">alt_route</span>
+<p class="font-body-md text-body-md text-surface-container-lowest leading-snug">
+              Recommended signal clearance override at <strong>Tambaram Platform 3</strong>. Shift Crossing with Train #16127 to <strong>Chengalpattu Loop Line</strong> to recover <strong class="text-secondary-fixed">11 minutes</strong>.
+            </p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-xs pt-1">
+<button class="bg-secondary hover:bg-secondary/80 text-surface-container-lowest px-space-md py-2 rounded-lg font-label-sm text-label-sm flex items-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]">sms</span>
+<span>Broadcast Passenger SMS Alert</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container text-on-surface px-space-md py-2 rounded-lg font-label-sm text-label-sm flex items-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+<span>Dispatch Crew Notice</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container text-on-surface px-space-md py-2 rounded-lg font-label-sm text-label-sm flex items-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]">wb_sunny</span>
+<span>Re-run with Clear Weather</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Corridor Topology & Telemetry Visual Matrix -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">linear_scale</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Subdivision Section Interlocking & Block Status (MAS – MS – TBM – CGL)</h3>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1 font-label-xs text-label-xs text-on-surface-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Clear Line
+        </div>
+<div class="flex items-center gap-1 font-label-xs text-label-xs text-on-surface-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Caution / Wait
+        </div>
+<div class="flex items-center gap-1 font-label-xs text-label-xs text-on-surface-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span> Congested Block
+        </div>
+</div>
+</div>
+<!-- Schematic Visual Corridor Bar -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm pt-space-xs">
+<!-- MAS Node -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-metric-mono text-label-xs text-secondary font-bold">NODE 01</span>
+<span class="font-label-xs text-label-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">CLEAR</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">MAS (Central)</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Active Rakes: 14</span>
+<span class="font-metric-mono">Headway: 4.2m</span>
+</div>
+</div>
+<!-- MS Node -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-metric-mono text-label-xs text-secondary font-bold">NODE 02</span>
+<span class="font-label-xs text-label-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">DWELL EXCESS</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">MS (Egmore)</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Active Rakes: 8</span>
+<span class="font-metric-mono">Delay: +3m</span>
+</div>
+</div>
+<!-- TBM Node (Bottleneck) -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-metric-mono text-label-xs text-error font-bold">NODE 03 (BOTTLENECK)</span>
+<span class="font-label-xs text-label-xs bg-red-100 text-red-800 px-2 py-0.5 rounded font-semibold">CRITICAL</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">TBM (Tambaram)</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>EMU Saturation: 92%</span>
+<span class="font-metric-mono text-error font-bold">+9m Drag</span>
+</div>
+</div>
+<!-- CGL Node -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-metric-mono text-label-xs text-secondary font-bold">NODE 04</span>
+<span class="font-label-xs text-label-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">MODERATE</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">CGL (Chengalpattu)</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Loop Capacity: 2 Free</span>
+<span class="font-metric-mono">Crossing Node</span>
+</div>
+</div>
+</div>
+<!-- Mini Telemetry Strip -->
+<div class="flex flex-wrap items-center justify-between text-label-xs text-on-surface-variant bg-surface-container-low px-space-md py-space-xs rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span>Interlocking Signal Protocol: <strong>Electronic SSI (Westrace)</strong></span>
+<span>•</span>
+<span>Telemetry Refresh Rate: <strong>250ms</strong></span>
+<span>•</span>
+<span>Automatic Block Signaling: <strong>Active MS-CGL</strong></span>
+</div>
+<div class="font-metric-mono text-secondary">
+        Division Packet: SR-CH-20241024-INFER-004
+      </div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for user engagement on button trigger
+  document.getElementById('run-inference-btn')?.addEventListener('click', function() {
+    const btn = this;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `
+      <span class="material-symbols-outlined text-[20px] animate-spin">refresh</span>
+      <span>Evaluating Model Ensembles...</span>
+    `;
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+    }, 700);
+  });
+</script></main></div></body></html>
