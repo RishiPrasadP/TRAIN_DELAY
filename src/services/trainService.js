@@ -1,111 +1,134 @@
 import apiClient from './api';
-import { MOCK_TRAINS } from '../utils/mockData';
+
+const resolveTypeCode = (trainType = '') => {
+  if (trainType.includes('Vande')) return 'VB';
+  if (trainType.includes('Shatabdi')) return 'STB';
+  if (trainType.includes('Superfast')) return 'SF';
+  if (trainType.includes('EMU')) return 'EMU';
+  return 'EXP';
+};
 
 export const getLiveTrains = async (filters = {}) => {
-  try {
-    const params = {};
-    if (filters.search) params.search = filters.search;
-    if (filters.station && filters.station !== 'All') params.station = filters.station;
-    if (filters.status && filters.status !== 'All') params.status = filters.status;
-    if (filters.type && filters.type !== 'All') params.type = filters.type;
+  const params = {};
+  if (filters.search) params.search = filters.search;
+  if (filters.station && filters.station !== 'All') params.station = filters.station;
+  if (filters.status && filters.status !== 'All') params.status = filters.status;
+  if (filters.type && filters.type !== 'All') params.type = filters.type;
 
-    const response = await apiClient.get('/trains', { params });
-    // Transform backend TrainOut to UI representation
-    if (Array.isArray(response.data)) {
-      return response.data.map(t => ({
+  const response = await apiClient.get('/trains', { params });
+  if (Array.isArray(response.data)) {
+    return response.data.map(t => {
+      const origCode = t.origin_station?.code || 'MAS';
+      const origName = t.origin_station?.name || 'Origin Station';
+      const destCode = t.destination_station?.code || 'MDU';
+      const destName = t.destination_station?.name || 'Destination Station';
+
+      return {
         id: String(t.id),
         number: t.train_number,
         name: t.name,
         type: t.train_type || 'Superfast Express',
+        typeCode: resolveTypeCode(t.train_type || ''),
         priority: t.priority || 'STANDARD',
-        origin: t.origin_station ? t.origin_station.code : 'MAS',
-        destination: t.destination_station ? t.destination_station.code : 'MDU',
-        scheduledDeparture: '21:40',
-        actualDeparture: '21:44',
-        delayMinutes: t.train_number === '12637' ? 14.0 : 0.0,
-        delayVariance: t.train_number === '12637' ? '+14 min' : '0 min',
-        status: t.train_number === '12637' ? 'Delayed' : 'On-Time',
-        platform: '4',
-        speed: t.train_number === '12637' ? 72 : 0,
+        origin: { code: origCode, name: origName },
+        destination: { code: destCode, name: destName, schedArr: 'Scheduled', predArr: 'Run AI Check' },
+        currentLocation: {
+          station: `${origName} (${origCode})`,
+          block: t.route_name || 'Mainline Corridor',
+        },
+        scheduledDeparture: 'Scheduled',
+        actualDeparture: 'N/A',
+        delayMinutes: 0.0,
+        delayVariance: '0 min',
+        status: 'On-Time',
+        platform: '1',
+        speed: 0,
         maxMps: t.max_mps || 110,
-        currentSection: t.train_number === '12637' ? 'Tambaram Yard Pt 41' : `${t.name} Section`,
+        distance: t.distance_km || 0,
+        currentSection: `${origCode} – ${destCode} Section`,
         coaches: t.coaches_info || '16 Coaches (LHB)',
         loco: t.loco_info || 'WAP-7',
         route: t.route_name || 'Mainline'
-      }));
-    }
-    return response.data;
-  } catch (error) {
-    let trains = [...MOCK_TRAINS];
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
-      trains = trains.filter(t => t.number.includes(q) || t.name.toLowerCase().includes(q));
-    }
-    return trains;
+      };
+    });
   }
+  return response.data;
 };
 
 export const getTrainDetails = async (trainNumberOrId) => {
-  try {
-    const response = await apiClient.get(`/trains/${trainNumberOrId}`);
-    const data = response.data;
-    if (data && data.train_number) {
-      // Map stops to be compatible with UI expectations
-      const mappedStops = (data.stops || []).map((s, idx) => ({
-        id: s.id || `stop-${idx}`,
-        sequence: s.stop_sequence || idx + 1,
-        code: s.station_code || s.code,
-        name: s.station_name || s.name,
-        scheduledArrival: s.scheduled_arrival || s.scheduledArrival,
-        scheduledDeparture: s.scheduled_departure || s.scheduledDeparture,
-        actualArrival: s.actual_departure || s.scheduled_arrival,
-        actualDeparture: s.actual_departure || s.scheduled_departure,
-        platform: s.platform_number || s.platform || '1',
-        delay: s.delay_minutes !== undefined ? s.delay_minutes : (s.delay || 0),
-        status: s.status || 'Upcoming',
-        distanceKm: s.distance_from_source_km || (idx * 35),
-        dwellTime: s.stop_duration_minutes ? `${s.stop_duration_minutes} min` : '2 min'
-      }));
+  const response = await apiClient.get(`/trains/${trainNumberOrId}`);
+  const data = response.data;
+  if (data && data.train_number) {
+    const mappedStops = (data.stops || []).map((s, idx) => ({
+      id: s.id || `stop-${idx}`,
+      sequence: s.stop_sequence || idx + 1,
+      code: s.station_code || s.code,
+      name: s.station_name || s.name,
+      arr: s.scheduled_arrival || s.scheduledArrival,
+      dep: s.scheduled_departure || s.scheduledDeparture,
+      scheduledArrival: s.scheduled_arrival || s.scheduledArrival,
+      scheduledDeparture: s.scheduled_departure || s.scheduledDeparture,
+      actualArrival: s.actual_departure || s.scheduled_arrival,
+      actualDeparture: s.actual_departure || s.scheduled_departure,
+      actualDep: s.actual_departure || s.scheduled_departure,
+      pf: s.platform_number || s.platform || '1',
+      platform: s.platform_number || s.platform || '1',
+      delay: s.delay_minutes !== undefined ? s.delay_minutes : (s.delay || 0),
+      status: s.status || 'Upcoming',
+      distanceKm: s.distance_from_source_km || (idx * 35),
+      duration: s.stop_duration_minutes ? `${s.stop_duration_minutes}m` : '2m',
+      dwellTime: s.stop_duration_minutes ? `${s.stop_duration_minutes} min` : '2 min'
+    }));
 
-      return {
-        id: String(data.id),
-        number: data.train_number,
-        name: data.name,
-        type: data.train_type || 'Superfast Express',
-        priority: data.priority || 'HIGH-PRIORITY',
-        origin: data.origin_station ? { code: data.origin_station.code, name: data.origin_station.name } : { code: 'MS', name: 'Chennai Egmore' },
-        destination: data.destination_station ? { code: data.destination_station.code, name: data.destination_station.name } : { code: 'MDU', name: 'Madurai Jn' },
-        scheduledDeparture: '21:40',
-        actualDeparture: '21:44',
-        delayMinutes: data.delay_minutes || 0,
-        delayVariance: data.delay_variance || '+14 min',
-        status: data.status || 'Delayed',
-        platform: '4',
-        speed: data.speed || 72,
-        maxMps: data.max_mps || 110,
-        currentSection: data.current_location ? data.current_location.station : 'Tambaram Yard Pt 41',
-        blockSection: data.current_location ? data.current_location.block : 'Block Sec: TBM Yard Pt 41',
-        statusNote: data.current_location ? data.current_location.statusNote : 'Signal clearance wait',
-        coaches: data.coaches_info || '16 Coaches (LHB)',
-        loco: data.loco_info || 'WAP-7 RPM',
-        route: data.route_name || 'Chord Line DN',
-        stops: mappedStops,
-        bottlenecks: data.bottlenecks || [
-          { name: 'TBM Interlocking Loop Pt 41', severity: 'Critical', impact: '+8.4m', reason: 'Preceding EMU Headway hold' },
-          { name: 'CGL Junction Quad Convergence', severity: 'Moderate', impact: '+3.2m', reason: 'Freight slot crossing' }
-        ],
-        shapFactors: data.shap_factors || [
-          { feature: 'Signal clearance wait at TBM Yard', impact: 8.4, direction: 'delay', unit: '+8.4m' },
-          { feature: 'Preceding EMU headway conflict', impact: 5.2, direction: 'delay', unit: '+5.2m' },
-          { feature: 'High-speed clearance chord section CGL-VM', impact: -3.9, direction: 'recovery', unit: '-3.9m' }
-        ]
-      };
-    }
-    return data;
-  } catch (error) {
-    const found = MOCK_TRAINS.find(t => t.id === trainNumberOrId || t.number === trainNumberOrId);
-    return found || MOCK_TRAINS[0];
+    const delayMinutes = data.delay_minutes || 0;
+    const origCode = data.origin_station?.code || 'MS';
+    const origName = data.origin_station?.name || 'Origin Station';
+    const destCode = data.destination_station?.code || 'MDU';
+    const destName = data.destination_station?.name || 'Destination Station';
+    const lastStop = mappedStops[mappedStops.length - 1];
+
+    return {
+      id: String(data.id),
+      number: data.train_number,
+      name: data.name,
+      type: data.train_type || 'Superfast Express',
+      typeCode: resolveTypeCode(data.train_type || ''),
+      priority: data.priority || 'STANDARD',
+      origin: { code: origCode, name: origName },
+      destination: {
+        code: destCode,
+        name: destName,
+        schedArr: lastStop?.scheduledArrival || '--:--',
+        predArr: lastStop?.actualArrival || '--:--'
+      },
+      distance: data.distance_km || 0,
+      scheduledDeparture: mappedStops[0]?.scheduledDeparture || '--:--',
+      actualDeparture: mappedStops[0]?.actualDeparture || '--:--',
+      delayMinutes,
+      delayVariance: data.delay_variance || (delayMinutes > 0 ? `+${Math.round(delayMinutes)} min` : '0 min'),
+      status: data.status || 'On-Time',
+      fleetHealth: `${Math.max(50, Math.round(100 - delayMinutes)).toFixed(1)}%`,
+      recoveryPrediction: delayMinutes > 0 ? 'Run AI Simulation' : 'Nominal Timetable',
+      platform: mappedStops[0]?.platform || '1',
+      speed: data.speed || 0,
+      maxMps: data.max_mps || 110,
+      currentLocation: {
+        station: data.current_location?.station || `${origName} (${origCode})`,
+        block: data.current_location?.block || data.route_name || 'Mainline',
+        statusNote: data.current_location?.statusNote || 'Schedule telemetry from PostgreSQL'
+      },
+      currentSection: data.current_location?.station || origName,
+      blockSection: data.current_location?.block || data.route_name,
+      statusNote: data.current_location?.statusNote || 'Schedule telemetry',
+      coaches: data.coaches_info || '16 Coaches (LHB)',
+      loco: data.loco_info || 'WAP-7 RPM',
+      route: data.route_name || 'Mainline',
+      stops: mappedStops,
+      bottlenecks: data.bottlenecks || [],
+      shapFactors: data.shap_factors || []
+    };
   }
+  return data;
 };
 
 export const searchRoutes = async (origin, destination) => {

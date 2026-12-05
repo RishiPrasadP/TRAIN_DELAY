@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.core.config import settings
 from app.integrations.weather_adapter import weather_adapter
 from app.integrations.railway_adapter import railway_adapter
-from app.ml.predictor import predictor
+from app.ml.model_loader import model_loader
 
 router = APIRouter(tags=["Health & Status"])
 
@@ -31,7 +31,7 @@ def readiness_check(db: Session = Depends(get_db)):
     except Exception as e:
         db_status = f"error: {str(e)}"
 
-    ml_status = "loaded" if predictor.is_loaded else "unloaded"
+    ml_status = "loaded" if model_loader.is_loaded else "unloaded"
 
     return {
         "status": "ready" if (db_status == "connected" and ml_status == "loaded") else "degraded",

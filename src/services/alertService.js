@@ -1,37 +1,18 @@
 import apiClient from './api';
-import { MOCK_ALERTS } from '../utils/mockData';
 
 export const getAlerts = async () => {
-  try {
-    const response = await apiClient.get('/alerts');
-    return response.data;
-  } catch (error) {
-    return MOCK_ALERTS;
-  }
+  const response = await apiClient.get('/alerts');
+  return response.data;
 };
 
 export const acknowledgeAlert = async (alertId) => {
-  try {
-    const response = await apiClient.post(`/alerts/${alertId}/acknowledge`);
-    return response.data;
-  } catch (error) {
-    return { success: true, alertId, status: 'ACKNOWLEDGED' };
-  }
+  const response = await apiClient.post(`/alerts/${alertId}/acknowledge`);
+  return response.data;
 };
 
 export const broadcastAdvisory = async (advisory) => {
-  try {
-    const response = await apiClient.post('/alerts/broadcast', advisory);
-    return response.data;
-  } catch (error) {
-    return {
-      success: true,
-      broadcastId: 'BC-' + Date.now(),
-      sentTime: 'Just now',
-      deliveredCount: 4280,
-      channels: ['Station Displays', 'SMS Gateway', 'Passenger App']
-    };
-  }
+  const response = await apiClient.post('/alerts/broadcast', advisory);
+  return response.data;
 };
 
 export const createAlertSubscription = async (subData) => {

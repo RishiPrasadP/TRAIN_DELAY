@@ -7,15 +7,18 @@ from app.core.config import settings
 from app.api.v1.api import api_router
 from app.api.compat.legacy import legacy_router
 from app.middleware.logging_middleware import LoggingMiddleware
+from app.ml.model_loader import model_loader
 from app.ml.predictor import predictor
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: Ensure ML models are loaded into memory once
     print(f"Initializing {settings.PROJECT_NAME} v{settings.VERSION}...")
+    if not model_loader.is_loaded:
+        model_loader.load_models()
     if not predictor.is_loaded:
         predictor._load_models()
-    print(f"✓ ML Predictor status: {'READY' if predictor.is_loaded else 'DEGRADED/DEMO'}")
+    print(f"✓ ML Models status: {'READY' if model_loader.is_loaded else 'DEGRADED/DEMO'}")
     yield
     # Shutdown logic if any
     print("Shutting down RailPulse AI API...")

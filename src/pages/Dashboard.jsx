@@ -40,21 +40,28 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const loadData = async () => {
     setIsRefreshing(true);
-    const result = await getDashboardStats();
-    setData(result);
-    setLoading(false);
-    setIsRefreshing(false);
+    setError(null);
+    try {
+      const result = await getDashboardStats();
+      setData(result);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Unable to connect to RailPulse backend API.');
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
   };
 
   useEffect(() => {
     loadData();
   }, []);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-3">
@@ -65,7 +72,24 @@ export default function Dashboard() {
     );
   }
 
-  const { stats, hourlyTrends, punctualityBreakdown, recentTrains } = data;
+  if (error || !data) {
+    return (
+      <div className="bg-white rounded border border-red-200 p-6 shadow-xs text-center space-y-3">
+        <AlertTriangle className="w-8 h-8 text-[#DC2626] mx-auto" />
+        <h2 className="text-sm font-bold text-[#0B1C30]">Backend Telemetry Unavailable</h2>
+        <p className="text-xs text-[#64748B]">{error || 'Dashboard data could not be loaded.'}</p>
+        <button
+          onClick={loadData}
+          className="inline-flex items-center gap-1.5 bg-[#142B4A] hover:bg-[#1E3E62] text-white text-xs font-semibold px-4 py-2 rounded"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Retry Connection</span>
+        </button>
+      </div>
+    );
+  }
+
+  const { stats, stations = [], hourlyTrends = [], punctualityBreakdown = [], recentTrains = [] } = data;
 
   return (
     <div className="space-y-6">
@@ -115,40 +139,40 @@ export default function Dashboard() {
       </div>
 
       {/* Corridor Visualizer */}
-      <CorridorBar />
+      <CorridorBar stations={stations} />
 
       {/* 4 Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Monitored"
-          value={stats.activeRakes}
-          unit="Rakes"
-          change="+4.2%"
+          value={stats.activeRakes ?? stats.totalMonitored ?? 0}
+          unit="Trains"
+          change={`${stats.totalPredictions ?? 0} Predictions`}
           isPositive={true}
-          subtitle="vs previous cycle"
+          subtitle="PostgreSQL Fleet Registry"
           icon={Train}
           badgeText="Active Runs"
         />
 
         <StatCard
           title="On-Time Regularity"
-          value={stats.onTimeCount}
-          unit={`/ ${stats.activeRakes}`}
-          change="81.7% Efficiency"
+          value={stats.onTimeCount ?? 0}
+          unit={`/ ${stats.activeRakes ?? stats.totalMonitored ?? 0}`}
+          change={`${stats.punctualityRate ?? stats.punctualityPercentage ?? 0}% Efficiency`}
           isPositive={true}
-          subtitle="Optimal Flow"
+          subtitle="ML Punctuality Rate"
           icon={CheckCircle2}
-          badgeText="99.4% Latency"
+          badgeText={stats.mlPipelineOnline ? 'ML Ready' : 'Degraded'}
           badgeVariant="success"
         />
 
         <StatCard
           title="Advisory & Delayed"
-          value={stats.delayedCount + stats.severelyDelayedCount}
+          value={(stats.delayedCount ?? 0) + (stats.severelyDelayedCount ?? 0)}
           unit="Impacted"
-          change="18.3% Active"
+          change={`${stats.severelyDelayedCount ?? 0} Severe`}
           isPositive={false}
-          subtitle={`${stats.criticalJunctions} Critical Junctions`}
+          subtitle={`${stats.activeAlerts ?? 0} Active Alert Subs`}
           icon={AlertTriangle}
           badgeText="Action Req."
           badgeVariant="warning"
@@ -156,13 +180,13 @@ export default function Dashboard() {
 
         <StatCard
           title="Avg Predicted Latency"
-          value={stats.avgPredictedLatency}
+          value={stats.avgPredictedLatency ?? stats.avgCorridorDelayMinutes ?? 0}
           unit="Mins"
-          change={`${stats.latencyChange} min`}
+          change={`Sync ${stats.lastUpdated || 'Live'}`}
           isPositive={true}
-          subtitle="ML Conf: 94.6%"
+          subtitle="XGBoost Regressor + Classifier"
           icon={Clock}
-          badgeText="XGBoost v3"
+          badgeText="XGBoost v1"
         />
       </div>
 

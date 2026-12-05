@@ -5,16 +5,22 @@ import {
   Search,
   Bell,
   Building2,
-  Cpu,
-  User,
-  CheckCircle2,
-  Train
+  LogIn,
+  LogOut
 } from 'lucide-react';
-import { getMLHealth } from '../../services/api';
+import { getMLHealth, isAuthenticated, logout } from '../../services/api';
 
-export default function Header({ onMenuClick, unreadAlertsCount = 4 }) {
+export default function Header({ onMenuClick, unreadAlertsCount = 0 }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [mlStatus, setMlStatus] = useState({ online: true, text: 'ML Pipeline Online • Latency 18ms' });
+  const [mlStatus, setMlStatus] = useState({ online: false, text: 'Checking ML Pipeline...' });
+  const [user, setUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem('railpulse_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -26,13 +32,21 @@ export default function Header({ onMenuClick, unreadAlertsCount = 4 }) {
             online: true,
             text: `ML Pipeline Online • Latency ${res.inference_latency_avg || '18ms'}`
           });
+        } else {
+          setMlStatus({ online: false, text: 'ML Pipeline Degraded' });
         }
       } catch (e) {
-        // Keep resilient default
+        setMlStatus({ online: false, text: 'Backend Offline' });
       }
     };
     checkHealth();
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    setUser(null);
+    navigate('/login');
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -64,7 +78,7 @@ export default function Header({ onMenuClick, unreadAlertsCount = 4 }) {
 
           {/* Real-time ML Pipeline Pill */}
           <div className="hidden xl:flex items-center gap-2 bg-[#F8FAFC] px-3 py-1.5 rounded-full border border-[#E2E8F0]">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+            <span className={`w-2 h-2 rounded-full ${mlStatus.online ? 'bg-[#10B981] animate-pulse' : 'bg-[#DC2626]'}`}></span>
             <span className="text-xs font-medium text-[#44474C]">
               {mlStatus.text}
             </span>
@@ -101,20 +115,34 @@ export default function Header({ onMenuClick, unreadAlertsCount = 4 }) {
 
           <div className="h-5 w-[1px] bg-[#E2E8F0] hidden sm:block"></div>
 
-          {/* User Profile */}
-          <div className="flex items-center gap-2.5">
-            <div className="hidden md:flex flex-col text-right">
-              <span className="text-xs font-semibold text-[#0B1C30] leading-tight">
-                R. Sharma
-              </span>
-              <span className="text-[10px] font-medium text-[#64748B]">
-                Chief Controller
-              </span>
+          {/* User Profile / Auth */}
+          {isAuthenticated() && user ? (
+            <div className="flex items-center gap-2.5">
+              <div className="hidden md:flex flex-col text-right">
+                <span className="text-xs font-semibold text-[#0B1C30] leading-tight">
+                  {user.full_name || user.email}
+                </span>
+                <span className="text-[10px] font-medium text-[#64748B] uppercase">
+                  {user.role || 'Passenger'}
+                </span>
+              </div>
+              <button
+                onClick={handleLogout}
+                title="Sign Out"
+                className="w-8 h-8 rounded-full bg-[#142B4A] hover:bg-[#1E3E62] text-white flex items-center justify-center font-bold text-xs ring-2 ring-slate-200"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <div className="w-8 h-8 rounded-full bg-[#142B4A] text-white flex items-center justify-center font-bold text-xs ring-2 ring-slate-200">
-              RS
-            </div>
-          </div>
+          ) : (
+            <button
+              onClick={() => navigate('/login')}
+              className="inline-flex items-center gap-1.5 bg-[#142B4A] hover:bg-[#1E3E62] text-white text-xs font-semibold px-3 py-1.5 rounded transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

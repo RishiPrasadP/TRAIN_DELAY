@@ -110,8 +110,8 @@ All frontend pages and components have been decoupled from mock fixtures and wir
 The backend ML module in `backend/app/ml/` enforces strict consistency with the trained model artifacts:
 
 - **Artifacts Loaded**:
-  - `best_regression_model.joblib`: Trained XGBoost Regressor (MAE: 8.87m, R²: 0.76).
-  - `best_classification_model.joblib`: Trained XGBoost Classifier (ROC-AUC: 0.88, F1: 0.81).
+  - `best_regression_model.joblib`: Trained XGBoost Regressor (MAE: 1.48m, RMSE: 2.07m, R²: 0.939).
+  - `best_classification_model.joblib`: Trained XGBoost Classifier (Accuracy: 93.4%, ROC-AUC: 0.981, F1: 0.845).
   - `preprocessing_pipeline.joblib`: Preprocessor pipeline for numerical and categorical encoding.
   - `model_manifest.json` & `feature_schema.json`: Complete audit lineage.
 - **21-Feature Strict Vector**:

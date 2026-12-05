@@ -21,27 +21,28 @@ class Settings(BaseSettings):
             return False
         return bool(v)
 
-    # Security
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "railpulse-super-secret-production-grade-key-2026-chennai-mas-dispatch")
+    # Security (override via SECRET_KEY in .env; do not rely on dev default in production)
+    SECRET_KEY: str = "railpulse-dev-secret-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
 
     # Database
-    POSTGRES_SERVER: str = os.getenv("POSTGRES_SERVER", "localhost")
-    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", "5432"))
-    POSTGRES_USER: str = os.getenv("POSTGRES_USER", os.getenv("USER", "rishi"))
-    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "")
-    POSTGRES_DB: str = os.getenv("POSTGRES_DB", "railway_prediction")
-    
-    # Custom direct database URL if provided
-    SQLALCHEMY_DATABASE_URI: Optional[str] = os.getenv("DATABASE_URL", None)
+    POSTGRES_SERVER: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = os.getenv("USER", "rishi")
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DB: str = "railway_prediction"
+
+    # Optional direct URIs loaded from .env
+    SQLALCHEMY_DATABASE_URI: Optional[str] = None
+    TEST_DATABASE_URI: Optional[str] = None
 
     @computed_field
     @property
     def DATABASE_URL(self) -> str:
-        if self.SQLALCHEMY_DATABASE_URI:
-            return self.SQLALCHEMY_DATABASE_URI
-        # Build standard postgresql+psycopg connection string
+        env_uri = self.SQLALCHEMY_DATABASE_URI or os.getenv("DATABASE_URL")
+        if env_uri:
+            return env_uri
         auth = self.POSTGRES_USER
         if self.POSTGRES_PASSWORD:
             auth = f"{auth}:{self.POSTGRES_PASSWORD}"
@@ -50,7 +51,7 @@ class Settings(BaseSettings):
     @computed_field
     @property
     def TEST_DATABASE_URL(self) -> str:
-        test_url = os.getenv("TEST_DATABASE_URL", None)
+        test_url = self.TEST_DATABASE_URI or os.getenv("TEST_DATABASE_URL")
         if test_url:
             return test_url
         auth = self.POSTGRES_USER
@@ -69,14 +70,20 @@ class Settings(BaseSettings):
 
     # Directories
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    MODEL_DIR: str = os.path.join(BASE_DIR, "artifacts", "models")
+    MODEL_DIRECTORY: Optional[str] = None
+
+    @computed_field
+    @property
+    def MODEL_DIR(self) -> str:
+        return self.MODEL_DIRECTORY or os.path.join(self.BASE_DIR, "artifacts", "models")
+
     DATA_DIR: str = os.path.join(BASE_DIR, "data")
 
     # External Provider Configs
-    WEATHER_API_KEY: Optional[str] = os.getenv("WEATHER_API_KEY", None)
-    RAILWAY_API_KEY: Optional[str] = os.getenv("RAILWAY_API_KEY", None)
-    SMS_PROVIDER_KEY: Optional[str] = os.getenv("SMS_PROVIDER_KEY", None)
-    EMAIL_PROVIDER_KEY: Optional[str] = os.getenv("EMAIL_PROVIDER_KEY", None)
+    WEATHER_API_KEY: Optional[str] = None
+    RAILWAY_API_KEY: Optional[str] = None
+    SMS_PROVIDER_KEY: Optional[str] = None
+    EMAIL_PROVIDER_KEY: Optional[str] = None
 
     # Rate Limiting
     RATE_LIMIT_PER_MINUTE: int = 120

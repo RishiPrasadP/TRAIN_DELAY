@@ -26,6 +26,7 @@ export default function TrainMonitoring() {
 
   const [trains, setTrains] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Filters
@@ -36,15 +37,22 @@ export default function TrainMonitoring() {
 
   const fetchTrains = async () => {
     setIsRefreshing(true);
-    const result = await getLiveTrains({
-      search,
-      station: selectedStation,
-      status: selectedStatus,
-      type: selectedType
-    });
-    setTrains(result);
-    setLoading(false);
-    setIsRefreshing(false);
+    setError(null);
+    try {
+      const result = await getLiveTrains({
+        search,
+        station: selectedStation,
+        status: selectedStatus,
+        type: selectedType
+      });
+      setTrains(Array.isArray(result) ? result : []);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Failed to load fleet records from PostgreSQL.');
+      setTrains([]);
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
   };
 
   useEffect(() => {
@@ -52,10 +60,10 @@ export default function TrainMonitoring() {
   }, [search, selectedStation, selectedStatus, selectedType]);
 
   const counts = {
-    all: 142,
-    onTime: 116,
-    delayed: 21,
-    severe: 5
+    all: trains.length,
+    onTime: trains.filter(t => t.status === 'On-Time').length,
+    delayed: trains.filter(t => t.status === 'Delayed').length,
+    severe: trains.filter(t => t.status === 'Severely Delayed' || t.status === 'Severe').length,
   };
 
   return (
@@ -312,7 +320,20 @@ export default function TrainMonitoring() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
-              {trains.map((train) => (
+              {error ? (
+                <tr>
+                  <td colSpan={8} className="py-8 px-4 text-center text-xs text-red-600">
+                    {error}
+                  </td>
+                </tr>
+              ) : trains.length === 0 && !loading ? (
+                <tr>
+                  <td colSpan={8} className="py-8 px-4 text-center text-xs text-[#64748B]">
+                    No trains match the selected filters.
+                  </td>
+                </tr>
+              ) : (
+              trains.map((train) => (
                 <tr key={train.id} className="hover:bg-[#F8FAFC] transition-colors">
                   {/* Train Identity */}
                   <td className="py-3.5 px-4">
@@ -411,7 +432,8 @@ export default function TrainMonitoring() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

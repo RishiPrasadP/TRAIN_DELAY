@@ -9,13 +9,16 @@ import PredictionPage from './pages/PredictionPage';
 import AlertsPage from './pages/AlertsPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import DataManagement from './pages/DataManagement';
+import LoginPage from './pages/LoginPage';
+import HistoryPage from './pages/HistoryPage';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Landing Portal */}
+        {/* Public Landing & Auth Portals */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
         {/* Operational Console (With persistent Sidebar and Header) */}
         <Route
@@ -75,6 +78,14 @@ export default function App() {
           element={
             <AppLayout>
               <DataManagement />
+            </AppLayout>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <AppLayout>
+              <HistoryPage />
             </AppLayout>
           }
         />

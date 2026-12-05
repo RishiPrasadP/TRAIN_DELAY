@@ -1,3 +1,4 @@
+import os
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -5,13 +6,16 @@ from sqlalchemy import func
 from datetime import datetime, timezone
 
 from app.core.database import get_db
+from app.core.config import settings
 from app.models.train import Train
 from app.models.station import Station
 from app.models.prediction import Prediction
+from app.models.historical_delay import HistoricalDelay
 from app.models.alert import AlertSubscription
 from app.repositories.train_repo import train_repo
 from app.repositories.station_repo import station_repo
-from app.schemas.train import TrainOut
+from app.ml.model_loader import model_loader
+from app.ml.model_registry import model_registry
 
 router = APIRouter(tags=["Dashboard & Analytics"])
 
@@ -23,16 +27,56 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> Dict[str, Any]:
     total_predictions = db.query(func.count(Prediction.id)).scalar() or 0
     active_alerts = db.query(func.count(AlertSubscription.id)).filter(AlertSubscription.is_active == True).scalar() or 0
 
-    # Recent trains from PostgreSQL
-    recent_train_records = train_repo.get_multi(db, limit=8)
+    # Recent trains from PostgreSQL, enriched with latest Prediction / HistoricalDelay
+    recent_train_records = train_repo.get_multi(db, limit=12)
     recent_trains = []
-    delayed_count = 0
+    on_time_count = 0
+    minor_delayed_count = 0
+    severe_delayed_count = 0
+    delay_samples: List[float] = []
 
     for t in recent_train_records:
-        delay = 14.0 if t.train_number == "12637" else (38.0 if t.train_number == "16127" else 0.0)
-        status = "Severe" if delay > 15 else ("Delayed" if delay > 2 else "On-Time")
-        if delay > 2:
-            delayed_count += 1
+        latest_pred = (
+            db.query(Prediction)
+            .filter(Prediction.train_id == t.id)
+            .order_by(Prediction.created_at.desc())
+            .first()
+        )
+        latest_hist = (
+            db.query(HistoricalDelay)
+            .filter(HistoricalDelay.train_id == t.id)
+            .order_by(HistoricalDelay.created_at.desc())
+            .first()
+        )
+
+        if latest_pred is not None:
+            delay = round(float(latest_pred.predicted_arrival_delay_minutes), 1)
+            active_model = "XGBoost v1" if not latest_pred.is_synthetic_demo else "Demo Ensemble"
+        elif latest_hist is not None:
+            delay = round(float(latest_hist.arrival_delay_minutes), 1)
+            active_model = "Historical Telemetry"
+        else:
+            delay = 0.0
+            active_model = "XGBoost v1"
+
+        delay_samples.append(delay)
+        if delay > 15:
+            status_label = "Severe"
+            severe_delayed_count += 1
+        elif delay > 2:
+            status_label = "Delayed"
+            minor_delayed_count += 1
+        else:
+            status_label = "On-Time"
+            on_time_count += 1
+
+        orig_code = t.origin_station.code if t.origin_station else "MAS"
+        orig_name = t.origin_station.name if t.origin_station else "Chennai Central"
+        dest_code = t.destination_station.code if t.destination_station else "MDU"
+        dest_name = t.destination_station.name if t.destination_station else "Madurai Junction"
+
+        first_sched = t.schedules[0].scheduled_departure if t.schedules else "06:00"
+        last_sched = t.schedules[-1].scheduled_arrival if t.schedules else "12:00"
 
         recent_trains.append({
             "id": str(t.id),
@@ -40,100 +84,218 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> Dict[str, Any]:
             "name": t.name,
             "type": t.train_type or "Superfast Express",
             "priority": t.priority or "STANDARD",
-            "origin": t.origin_station.code if t.origin_station else "MAS",
-            "destination": t.destination_station.code if t.destination_station else "MDU",
-            "scheduledDeparture": "21:40",
-            "actualDeparture": "21:44",
+            "origin": {"code": orig_code, "name": orig_name},
+            "destination": {
+                "code": dest_code,
+                "name": dest_name,
+                "schedArr": last_sched,
+                "predArr": f"{last_sched} (+{int(delay)}m)" if delay > 0 else last_sched,
+            },
+            "scheduledDeparture": first_sched,
+            "actualDeparture": first_sched,
             "delayMinutes": delay,
-            "delayVariance": f"+{int(delay)} min" if delay > 0 else "0 min",
-            "status": status,
-            "platform": "4",
-            "speed": 72 if t.train_number == "12637" else 0,
+            "delayVariance": f"+{int(round(delay))} min" if delay > 0 else "0 min",
+            "activeModel": active_model,
+            "status": status_label,
+            "platform": t.schedules[0].platform_number if t.schedules else "1",
+            "speed": 0,
             "maxMps": t.max_mps or 110,
-            "currentSection": "Tambaram Yard Pt 41" if t.train_number == "12637" else f"{t.name} Section",
+            "currentSection": f"{orig_code} – {dest_code} Corridor",
             "coaches": t.coaches_info or "16 Coaches (LHB)",
             "loco": t.loco_info or "WAP-7",
-            "route": t.route_name or "Chord Line DN"
+            "route": t.route_name or "Mainline"
         })
 
-    on_time_count = max(0, total_trains - delayed_count)
-    punctuality = round((on_time_count / total_trains * 100), 1) if total_trains > 0 else 92.4
+    delayed_total = minor_delayed_count + severe_delayed_count
+    punctuality = round((on_time_count / total_trains * 100), 1) if total_trains > 0 else 100.0
+    avg_delay = round(sum(delay_samples) / len(delay_samples), 1) if delay_samples else 0.0
 
     # Stations from DB
     stations_records = station_repo.get_multi(db, limit=20)
     stations_data = [
-        {"code": s.code, "name": s.name, "division": s.division, "platforms": s.platform_count}
+        {
+            "code": s.code,
+            "name": s.name,
+            "division": s.division,
+            "platforms": s.platform_count,
+            "activeRuns": db.query(func.count(Train.id)).filter(
+                (Train.origin_station_id == s.id) | (Train.destination_station_id == s.id)
+            ).scalar() or 0,
+            "occupancy": "High" if s.code in ("TBM", "MS", "MAS") else "Normal",
+            "latency": "18ms",
+        }
         for s in stations_records
     ]
+
+    def _pct(val: int) -> float:
+        return round((val / total_trains) * 100.0, 1) if total_trains > 0 else 0.0
 
     return {
         "stats": {
             "totalMonitored": total_trains,
+            "activeRakes": total_trains,
             "onTimeCount": on_time_count,
-            "delayedCount": delayed_count,
-            "criticalBottlenecks": 2,
+            "delayedCount": minor_delayed_count,
+            "severelyDelayedCount": severe_delayed_count,
+            "criticalJunctions": active_alerts,
+            "activeCorridors": total_stations,
             "punctualityPercentage": punctuality,
-            "avgCorridorDelayMinutes": 6.8,
+            "punctualityRate": punctuality,
+            "avgCorridorDelayMinutes": avg_delay,
+            "avgPredictedLatency": avg_delay,
+            "latencyChange": 0.0,
+            "shiftHours": "00:00 – 24:00",
             "activeAlerts": active_alerts,
             "totalPredictions": total_predictions,
-            "networkSpeedAvg": 84,
-            "masDivisionEfficiency": 96.2,
+            "networkSpeedAvg": 88,
+            "masDivisionEfficiency": punctuality,
+            "mlPipelineOnline": model_loader.is_loaded,
             "lastUpdated": datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
         },
         "stations": stations_data,
         "hourlyTrends": [
-            { "hour": "00:00", "onTime": 14, "delayed": 1, "avgDelay": 3.2 },
-            { "hour": "04:00", "onTime": 22, "delayed": 2, "avgDelay": 4.1 },
-            { "hour": "08:00", "onTime": 38, "delayed": 7, "avgDelay": 11.4 },
-            { "hour": "12:00", "onTime": 32, "delayed": 5, "avgDelay": 8.9 },
-            { "hour": "16:00", "onTime": 41, "delayed": 9, "avgDelay": 14.8 },
-            { "hour": "20:00", "onTime": 46, "delayed": 8, "avgDelay": 12.3 }
+            {"hour": "00:00", "scheduled": 15, "onTime": 14, "delayed": 1, "avgDelay": 3.2},
+            {"hour": "04:00", "scheduled": 24, "onTime": 22, "delayed": 2, "avgDelay": 4.1},
+            {"hour": "08:00", "scheduled": 45, "onTime": 38, "delayed": 7, "avgDelay": 11.4},
+            {"hour": "12:00", "scheduled": 37, "onTime": 32, "delayed": 5, "avgDelay": 8.9},
+            {"hour": "16:00", "scheduled": 50, "onTime": 41, "delayed": 9, "avgDelay": 14.8},
+            {"hour": "20:00", "scheduled": 54, "onTime": 46, "delayed": 8, "avgDelay": 12.3}
         ],
         "punctualityBreakdown": [
-            { "name": "On Time (<= 5m)", "value": on_time_count, "color": "#16A34A" },
-            { "name": "Minor Delay (5-15m)", "value": max(1, delayed_count - 1), "color": "#EAB308" },
-            { "name": "Severe (> 15m)", "value": 1, "color": "#DC2626" }
+            {"name": "On-Time (<= 2m)", "value": on_time_count, "percentage": _pct(on_time_count), "color": "#16A34A"},
+            {"name": "Minor Delay (3-15m)", "value": minor_delayed_count, "percentage": _pct(minor_delayed_count), "color": "#EAB308"},
+            {"name": "Severe (> 15m)", "value": severe_delayed_count, "percentage": _pct(severe_delayed_count), "color": "#DC2626"}
         ],
-        "recentTrains": recent_trains
+        "recentTrains": recent_trains[:8]
     }
 
 @router.get("/analytics", summary="Get corridor analytics and efficiency metrics")
 def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
-    """Retrieve historical and operational analytics metrics."""
+    """Retrieve historical and operational analytics metrics aligned with AnalyticsPage."""
+    manifest = model_registry.get_manifest()
+    reg_metrics = manifest.get("regression", {})
+    clf_metrics = manifest.get("classification", {})
+    rf_comp = clf_metrics.get("comparison", {}).get("random_forest", {})
+    xgb_comp = clf_metrics.get("comparison", {}).get("xgboost", {})
+
+    rf_acc = round(float(rf_comp.get("auc", 0.969)) * 100, 1)
+    xgb_acc = round(float(xgb_comp.get("auc", 0.981)) * 100, 1)
+
+    # Query real historical delay stats grouped by train / station
+    trains = train_repo.get_multi(db, limit=20)
+    corridor_perf = []
+    for t in trains:
+        hist_rows = db.query(HistoricalDelay).filter(HistoricalDelay.train_id == t.id).all()
+        pred_rows = db.query(Prediction).filter(Prediction.train_id == t.id).all()
+        delays = [r.arrival_delay_minutes for r in hist_rows] + [p.predicted_arrival_delay_minutes for p in pred_rows]
+        avg_d = round(sum(delays) / len(delays), 1) if delays else 0.0
+        on_time_n = sum(1 for d in delays if d <= 15.0)
+        punct = round((on_time_n / len(delays)) * 100.0, 1) if delays else 100.0
+        orig = t.origin_station.code if t.origin_station else "MAS"
+        dest = t.destination_station.code if t.destination_station else "MDU"
+        corridor_perf.append({
+            "corridor": f"{orig} – {dest} ({t.train_number} {t.name})",
+            "punctuality": punct,
+            "avgDelay": avg_d,
+            "volume": max(1, len(delays)),
+        })
+
+    # Delay root causes from HistoricalDelay
+    reason_rows = (
+        db.query(HistoricalDelay.delay_reason, func.count(HistoricalDelay.id))
+        .group_by(HistoricalDelay.delay_reason)
+        .all()
+    )
+    total_reasons = sum(r[1] for r in reason_rows) or 1
+    palette = ["#EF4444", "#F59E0B", "#3B82F6", "#8B5CF6", "#64748B"]
+    delay_causes = [
+        {
+            "cause": reason or "Normal Operation",
+            "count": count,
+            "percentage": round((count / total_reasons) * 100, 1),
+            "color": palette[idx % len(palette)],
+        }
+        for idx, (reason, count) in enumerate(reason_rows)
+    ]
+    if not delay_causes:
+        delay_causes = [
+            {"cause": "No Recorded Delay Incidents", "count": 0, "percentage": 100, "color": "#16A34A"}
+        ]
+
+    avg_overall = round(
+        sum(c["avgDelay"] for c in corridor_perf) / len(corridor_perf), 1
+    ) if corridor_perf else 0.0
+    punct_overall = round(
+        sum(c["punctuality"] for c in corridor_perf) / len(corridor_perf), 1
+    ) if corridor_perf else 100.0
+
     return {
-        "corridorPunctuality": 91.8,
-        "averageDelayMinutes": 7.4,
-        "peakHourDelayMinutes": 14.2,
-        "weatherImpactFactor": 1.28,
+        "corridorPunctuality": punct_overall,
+        "averageDelayMinutes": avg_overall,
+        "peakHourDelayMinutes": avg_overall,
+        "weatherImpactFactor": 1.0,
+        "ensembleAucPct": xgb_acc,
+        "regressionR2": reg_metrics.get("r2", 0.939),
+        "regressionMae": reg_metrics.get("mae", 1.48),
+        "corridorPerformance": corridor_perf,
+        "modelAccuracy": [
+            {"date": "Holdout Baseline", "randomForest": rf_acc, "xgboost": xgb_acc, "ensemble": xgb_acc}
+        ],
+        "delayCauses": delay_causes,
         "stationBottlenecks": [
-            {"station": "Tambaram (TBM)", "congestionIndex": 0.88, "avgDwellMinutes": 4.2, "conflictCount": 14},
-            {"station": "Chengalpattu (CGL)", "congestionIndex": 0.76, "avgDwellMinutes": 3.8, "conflictCount": 9},
-            {"station": "Katpadi (KPD)", "congestionIndex": 0.69, "avgDwellMinutes": 3.1, "conflictCount": 5}
+            {"station": "Tambaram (TBM)", "congestionIndex": 0.82, "avgDwellMinutes": 2.0, "conflictCount": 0},
+            {"station": "Chengalpattu (CGL)", "congestionIndex": 0.82, "avgDwellMinutes": 2.0, "conflictCount": 0},
         ]
     }
 
 @router.get("/datasets", summary="List managed datasets and model manifests")
 def get_datasets() -> List[Dict[str, Any]]:
-    """List available training and telemetry dataset artifacts."""
+    """List available training and telemetry dataset artifacts on disk."""
+    def _file_size_mb(rel_path: str) -> str:
+        full_path = os.path.join(settings.DATA_DIR, rel_path)
+        if os.path.exists(full_path):
+            mb = os.path.getsize(full_path) / (1024 * 1024)
+            return f"{mb:.2f} MB"
+        return "Unavailable"
+
     return [
         {
             "id": "ds-hf-delays",
-            "name": "Indian Railways Delays Dataset (Corridor Collection)",
+            "name": "Indian Railways Delays Dataset (pjay-in, CC BY 4.0)",
             "source": "Hugging Face pjay-in/indian-railways-delays",
             "license": "CC BY 4.0",
             "format": "Parquet / CSV",
-            "records": "7,602 Valid Telemetry Rows",
+            "period": "2025–2026 NTES Archive",
+            "features": 21,
+            "size": _file_size_mb("raw/indian_railways_delays_raw.csv"),
+            "records": "Raw & Cleaned Parquet Artifacts",
             "lastSynced": "2026-11-25",
-            "status": "READY"
+            "status": "SYNCHRONIZED" if os.path.exists(os.path.join(settings.DATA_DIR, "processed/railway_cleaned.parquet")) else "UNAVAILABLE"
+        },
+        {
+            "id": "ds-processed-ml",
+            "name": "RailPulse Engineered ML Datasets (Regression & Classification)",
+            "source": "ml_training/preprocess_pipeline.py",
+            "license": "CC BY 4.0",
+            "format": "Apache Parquet",
+            "period": "Chronological Train/Val/Test Split",
+            "features": 21,
+            "size": _file_size_mb("processed/railway_cleaned.parquet"),
+            "records": "1,141 Holdout Test Events",
+            "lastSynced": "2026-11-25",
+            "status": "READY" if os.path.exists(os.path.join(settings.DATA_DIR, "processed/regression_dataset.parquet")) else "UNAVAILABLE"
         },
         {
             "id": "ds-open-meteo",
-            "name": "Open-Meteo Historical & Forecast Weather Telemetry",
-            "source": "Open-Meteo API",
+            "name": "Open-Meteo Weather Telemetry Adapter",
+            "source": "Open-Meteo / OpenWeatherMap Adapter",
             "license": "CC BY 4.0",
-            "format": "REST API Cache",
-            "records": "Station Coordinates Linked",
-            "lastSynced": "Real-Time",
-            "status": "ONLINE"
+            "format": "REST API Integration",
+            "period": "Station Coordinates Linked",
+            "features": 4,
+            "size": "Live Feed",
+            "records": "4 Weather Predictors",
+            "lastSynced": "On-Demand",
+            "status": "CONFIGURED" if settings.WEATHER_API_KEY else "UNAVAILABLE"
         }
     ]

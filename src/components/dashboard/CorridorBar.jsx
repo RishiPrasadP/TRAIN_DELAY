@@ -1,8 +1,8 @@
 import React from 'react';
-import { Train, ArrowRight } from 'lucide-react';
-import { CORRIDOR_STATIONS } from '../../utils/mockData';
 
-export default function CorridorBar() {
+export default function CorridorBar({ stations = [] }) {
+  const displayStations = (stations || []).slice(0, 4);
+
   return (
     <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-sm mb-6">
       <div className="flex items-center justify-between mb-3">
@@ -17,38 +17,44 @@ export default function CorridorBar() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {CORRIDOR_STATIONS.map((stn, idx) => (
-          <div
-            key={stn.code}
-            className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0] hover:border-[#CBD5E1] transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-lg font-black text-[#0B1C30] tracking-tight">
-                {stn.code}
-              </span>
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase ${
-                stn.occupancy.includes('High') 
-                  ? 'bg-amber-100 text-amber-800 border border-amber-300' 
-                  : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-              }`}>
-                {stn.occupancy}
-              </span>
-            </div>
+      {displayStations.length === 0 ? (
+        <div className="text-xs text-[#64748B] py-4 text-center">
+          No station telemetry available from backend database.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {displayStations.map((stn) => (
+            <div
+              key={stn.code}
+              className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0] hover:border-[#CBD5E1] transition-all flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-black text-[#0B1C30] tracking-tight">
+                  {stn.code}
+                </span>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase ${
+                  (stn.occupancy || '').includes('High')
+                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                }`}>
+                  {stn.occupancy || 'Normal'}
+                </span>
+              </div>
 
-            <div className="mt-1 text-xs text-[#44474C] font-medium truncate">
-              {stn.name}
-            </div>
+              <div className="mt-1 text-xs text-[#44474C] font-medium truncate">
+                {stn.name}
+              </div>
 
-            <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
-              <span className="text-[#64748B]">Active Section:</span>
-              <span className="font-bold text-[#0B1C30] tabular-nums">
-                {stn.activeRuns} Rakes
-              </span>
+              <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                <span className="text-[#64748B]">Active Section:</span>
+                <span className="font-bold text-[#0B1C30] tabular-nums">
+                  {stn.activeRuns ?? stn.platforms ?? 0} Runs
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

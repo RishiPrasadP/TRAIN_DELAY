@@ -6,6 +6,7 @@ from app.schemas.train import TrainOut, TrainDetailOut, TrainCreate, TrainUpdate
 from app.repositories.train_repo import train_repo
 from app.repositories.station_repo import station_repo
 from app.services.train_service import train_service
+from app.models.prediction import Prediction
 from app.api.deps import get_current_active_admin
 from app.models.user import User
 
@@ -27,7 +28,7 @@ def list_trains(
         stn = station_repo.get_by_code(db, station)
         if stn:
             station_id = stn.id
-    return train_repo.get_multi(
+    trains = train_repo.get_multi(
         db,
         skip=skip,
         limit=limit,
@@ -35,6 +36,21 @@ def list_trains(
         train_type=type,
         station_id=station_id
     )
+    if status and status != "All":
+        filtered = []
+        for t in trains:
+            latest_pred = (
+                db.query(Prediction)
+                .filter(Prediction.train_id == t.id)
+                .order_by(Prediction.created_at.desc())
+                .first()
+            )
+            delay = float(latest_pred.predicted_arrival_delay_minutes) if latest_pred else 0.0
+            t_status = "Severely Delayed" if delay > 15 else ("Delayed" if delay > 2 else "On-Time")
+            if t_status == status:
+                filtered.append(t)
+        return filtered
+    return trains
 
 @router.get("/{train_number}", response_model=TrainDetailOut, summary="Get full train details, timeline, and current section block")
 def get_train(train_number: str, db: Session = Depends(get_db)):

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Train,
@@ -19,36 +19,63 @@ import {
   Database,
   Building2
 } from 'lucide-react';
-import { MOCK_TRAINS, CORRIDOR_STATIONS } from '../utils/mockData';
-import { predictDelay } from '../services/api';
+import { predictDelay, getLiveTrains, getDashboardStats } from '../services/api';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+
+  // Live Fleet & Stations from Backend
+  const [fleetTrains, setFleetTrains] = useState([]);
+  const [corridorStations, setCorridorStations] = useState([]);
 
   // Quick Predictor State
   const [selectedTrain, setSelectedTrain] = useState('12637');
   const [weather, setWeather] = useState('Clear / Normal');
   const [signalStatus, setSignalStatus] = useState('Normal');
   const [isPredicting, setIsPredicting] = useState(false);
+  const [predictError, setPredictError] = useState(null);
   const [quickResult, setQuickResult] = useState(null);
+
+  useEffect(() => {
+    const loadInitial = async () => {
+      try {
+        const [trainsRes, dashRes] = await Promise.all([getLiveTrains(), getDashboardStats()]);
+        if (Array.isArray(trainsRes) && trainsRes.length > 0) {
+          setFleetTrains(trainsRes);
+          setSelectedTrain(trainsRes[0].number);
+        }
+        if (dashRes?.stations) {
+          setCorridorStations(dashRes.stations.slice(0, 4));
+        }
+      } catch (err) {
+        // Keep empty list rather than injecting mock data
+      }
+    };
+    loadInitial();
+  }, []);
 
   const handleQuickPredict = async (e) => {
     e.preventDefault();
     setIsPredicting(true);
-    const chosenTrain = MOCK_TRAINS.find(t => t.id === selectedTrain) || MOCK_TRAINS[0];
+    setPredictError(null);
+    const chosenTrain = fleetTrains.find(t => t.number === selectedTrain || t.id === selectedTrain);
 
-    const res = await predictDelay({
-      trainNumber: chosenTrain.number,
-      trainName: chosenTrain.name,
-      currentDelay: chosenTrain.delayMinutes,
-      weather: weather.includes('Rain') ? 'Heavy Rain' : 'Normal',
-      signalHold: signalStatus === 'Interlocking Hold',
-      congestion: 'High',
-      timeSlot: 'Peak',
-    });
-
-    setQuickResult(res.data);
-    setIsPredicting(false);
+    try {
+      const res = await predictDelay({
+        trainNumber: chosenTrain?.number || selectedTrain || '12637',
+        trainName: chosenTrain?.name || 'Express Service',
+        stationCode: chosenTrain?.destination?.code || 'TBM',
+        currentDelay: chosenTrain?.delayMinutes || 0,
+        weather: weather.includes('Rain') ? 'Heavy Rain' : 'Normal',
+        signalHold: signalStatus === 'Interlocking Hold',
+        timeSlot: 'Peak',
+      });
+      setQuickResult(res.data);
+    } catch (err) {
+      setPredictError(err.response?.data?.detail || err.message || 'Backend ML service unavailable.');
+    } finally {
+      setIsPredicting(false);
+    }
   };
 
   return (
@@ -200,11 +227,15 @@ export default function LandingPage() {
                       }}
                       className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-3 py-2 text-xs text-[#0B1C30] font-medium focus:outline-none focus:border-[#2563EB]"
                     >
-                      {MOCK_TRAINS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.number} — {t.name} ({t.origin.code} → {t.destination.code})
-                        </option>
-                      ))}
+                      {fleetTrains.length === 0 ? (
+                        <option value="12637">12637 — Pandian Superfast Express (Backend Offline/Loading)</option>
+                      ) : (
+                        fleetTrains.map((t) => (
+                          <option key={t.id} value={t.number}>
+                            {t.number} — {t.name} ({t.origin.code} → {t.destination.code})
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
 
@@ -260,6 +291,12 @@ export default function LandingPage() {
                 </form>
 
                 {/* Quick Result Outcome */}
+                {predictError && (
+                  <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded text-xs text-red-700">
+                    {predictError}
+                  </div>
+                )}
+
                 {quickResult && (
                   <div className="mt-4 pt-3 border-t border-[#E2E8F0] bg-[#EFF4FF] -mx-5 -mb-5 p-4 border-b rounded-b-lg">
                     <div className="flex items-center justify-between mb-2">
@@ -316,7 +353,12 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {CORRIDOR_STATIONS.map((stn) => (
+            {corridorStations.length === 0 ? (
+              <div className="col-span-4 text-center text-xs text-[#64748B] py-6">
+                Connect backend server to inspect live corridor station telemetry.
+              </div>
+            ) : (
+            corridorStations.map((stn) => (
               <div
                 key={stn.code}
                 className="bg-[#F8FAFC] border border-[#E2E8F0] p-5 rounded hover:border-[#2563EB] transition-all group"
@@ -345,7 +387,8 @@ export default function LandingPage() {
                   <span className="text-[#2563EB] font-mono font-semibold">{stn.latency}</span>
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
       </section>

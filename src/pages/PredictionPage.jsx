@@ -19,82 +19,85 @@ import {
   Info,
   Radio
 } from 'lucide-react';
-import { MOCK_TRAINS } from '../utils/mockData';
-import { predictDelay, getLiveTrains } from '../services/api';
+import { predictDelay, getLiveTrains, getStations } from '../services/api';
 
 export default function PredictionPage() {
   const [searchParams] = useSearchParams();
   const initialTrainId = searchParams.get('train') || '12637';
 
-  // Live Trains from Database
-  const [trainsList, setTrainsList] = useState(MOCK_TRAINS);
-
-  useEffect(() => {
-    const loadFleet = async () => {
-      const res = await getLiveTrains();
-      if (res && res.length > 0) {
-        setTrainsList(res);
-      }
-    };
-    loadFleet();
-  }, []);
+  // Live Trains & Stations from Database
+  const [trainsList, setTrainsList] = useState([]);
+  const [stationsList, setStationsList] = useState([]);
+  const [fleetLoading, setFleetLoading] = useState(true);
+  const [fleetError, setFleetError] = useState(null);
 
   // Form State
   const [selectedTrainId, setSelectedTrainId] = useState(initialTrainId);
-  const [modelType, setModelType] = useState('Dual-Model Ensemble (RF 0.46 : XGB 0.54)');
+  const [targetStationCode, setTargetStationCode] = useState('TBM');
+  const [journeyDate, setJourneyDate] = useState(new Date().toISOString().split('T')[0]);
+  const [priorDelay, setPriorDelay] = useState('0');
+  const [modelType, setModelType] = useState('Dual-Model Ensemble (XGBoost Regressor + Classifier)');
   const [weather, setWeather] = useState('Normal');
-  const [congestion, setCongestion] = useState('High');
-  const [signalHold, setSignalHold] = useState(true);
+  const [signalHold, setSignalHold] = useState(false);
   const [timeSlot, setTimeSlot] = useState('Peak (21:40)');
   const [isInferencing, setIsInferencing] = useState(false);
+  const [predictionError, setPredictionError] = useState(null);
+  const [predictionResult, setPredictionResult] = useState(null);
 
-  const selectedTrain = trainsList.find(t => t.id === selectedTrainId || t.number === selectedTrainId) || trainsList[0];
+  useEffect(() => {
+    const loadFleet = async () => {
+      try {
+        const [trainsRes, stationsRes] = await Promise.all([getLiveTrains(), getStations()]);
+        if (Array.isArray(trainsRes) && trainsRes.length > 0) {
+          setTrainsList(trainsRes);
+          const matched = trainsRes.find(t => t.id === initialTrainId || t.number === initialTrainId);
+          if (!matched) {
+            setSelectedTrainId(trainsRes[0].number);
+          }
+        }
+        if (Array.isArray(stationsRes) && stationsRes.length > 0) {
+          setStationsList(stationsRes);
+        }
+      } catch (err) {
+        setFleetError(err.response?.data?.detail || err.message || 'Unable to load trains from PostgreSQL.');
+      } finally {
+        setFleetLoading(false);
+      }
+    };
+    loadFleet();
+  }, [initialTrainId]);
 
-  // Default Prediction Result
-  const [predictionResult, setPredictionResult] = useState({
-    trainNumber: selectedTrain.number,
-    trainName: selectedTrain.name,
-    modelUsed: 'Dual-Model Ensemble (XGBoost Regressor + Classifier)',
-    predictedDelayMinutes: 14,
-    delayVariance: '+14 min',
-    confidenceScore: 94.6,
-    classification: 'Moderate Delay',
-    probabilityDistribution: {
-      onTime: 22,
-      moderate: 61,
-      severe: 17
-    },
-    featureContributions: [
-      { feature: 'Signal clearance wait at Tambaram Yard', impact: 8.4, direction: 'delay', unit: '+8.4m' },
-      { feature: 'Preceding EMU headway conflict', impact: 5.2, direction: 'delay', unit: '+5.2m' },
-      { feature: 'Weather & Wet Rail Friction Telemetry', impact: 2.1, direction: 'delay', unit: '+2.1m' },
-      { feature: 'High-speed clearance chord section CGL-VM', impact: -3.9, direction: 'recovery', unit: '-3.9m' },
-      { feature: 'WAP-7 Loco High-Speed Acceleration Reserve', impact: -2.1, direction: 'recovery', unit: '-2.1m' },
-    ],
-    recommendedDispatchAction: 'Grant precedence on Fast Chord Track 3. Divert preceding EMU local to Loop 2 at Tambaram Yard to avoid cascading hold.',
-    estimatedTimestamp: 'Live Sync • Just now'
-  });
+  const selectedTrain = trainsList.find(t => t.id === selectedTrainId || t.number === selectedTrainId) || trainsList[0] || null;
 
   const handleRunInference = async (e) => {
     e.preventDefault();
+    if (!selectedTrain) return;
     setIsInferencing(true);
+    setPredictionError(null);
 
-    const res = await predictDelay({
-      trainNumber: selectedTrain.number,
-      trainName: selectedTrain.name,
-      currentDelay: selectedTrain.delayMinutes || 0,
-      stationCode: selectedTrain.origin?.code || 'TBM',
-      modelType,
-      weather,
-      congestion,
-      signalHold,
-      timeSlot,
-    });
+    try {
+      const slotHour = timeSlot.includes('08:00') ? '08:00' : timeSlot.includes('14:00') ? '14:00' : timeSlot.includes('23:30') ? '23:30' : '21:40';
+      const res = await predictDelay({
+        trainNumber: selectedTrain.number,
+        trainName: selectedTrain.name,
+        currentDelay: Number(priorDelay || 0),
+        stationCode: targetStationCode || selectedTrain.destination?.code || 'TBM',
+        scheduledArrival: slotHour,
+        journeyDate,
+        modelType,
+        weather,
+        signalHold,
+        timeSlot,
+      });
 
-    if (res && res.data) {
-      setPredictionResult(res.data);
+      if (res && res.data) {
+        setPredictionResult(res.data);
+      }
+    } catch (err) {
+      setPredictionError(err.response?.data?.detail || err.message || 'Prediction request failed.');
+    } finally {
+      setIsInferencing(false);
     }
-    setIsInferencing(false);
   };
 
   return (
@@ -152,27 +155,83 @@ export default function PredictionPage() {
               <select
                 value={selectedTrainId}
                 onChange={(e) => setSelectedTrainId(e.target.value)}
+                disabled={fleetLoading || trainsList.length === 0}
                 className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-3 py-2 text-xs text-[#0B1C30] font-semibold focus:border-[#2563EB] focus:outline-none"
               >
-                {trainsList.map((t) => (
-                  <option key={t.id || t.number} value={t.id || t.number}>
-                    #{t.number} — {t.name} ({t.origin?.code || t.origin || 'MAS'} → {t.destination?.code || t.destination || 'MDU'})
-                  </option>
-                ))}
+                {trainsList.length === 0 ? (
+                  <option value="">{fleetLoading ? 'Loading fleet from database...' : 'No trains available'}</option>
+                ) : (
+                  trainsList.map((t) => (
+                    <option key={t.id || t.number} value={t.number}>
+                      #{t.number} — {t.name} ({t.origin?.code || 'MAS'} → {t.destination?.code || 'MDU'})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
-            {/* Source & Destination Nodes */}
-            <div className="grid grid-cols-2 gap-3 p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
-              <div>
-                <span className="text-[10px] text-[#64748B] uppercase font-bold">Source Node</span>
-                <div className="font-bold text-[#0B1C30] text-xs mt-0.5">{selectedTrain.origin.name}</div>
-                <div className="text-[10px] text-[#64748B]">Platform {selectedTrain.origin.platform}</div>
+            {fleetError && (
+              <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded text-xs">
+                {fleetError}
               </div>
+            )}
+
+            {/* Source & Destination Nodes */}
+            {selectedTrain && (
+              <div className="grid grid-cols-2 gap-3 p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+                <div>
+                  <span className="text-[10px] text-[#64748B] uppercase font-bold">Source Node</span>
+                  <div className="font-bold text-[#0B1C30] text-xs mt-0.5">{selectedTrain.origin?.name} ({selectedTrain.origin?.code})</div>
+                  <div className="text-[10px] text-[#64748B]">Type: {selectedTrain.type}</div>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#64748B] uppercase font-bold">Destination Node</span>
+                  <div className="font-bold text-[#0B1C30] text-xs mt-0.5">{selectedTrain.destination?.name} ({selectedTrain.destination?.code})</div>
+                  <div className="text-[10px] text-[#64748B]">Distance: {selectedTrain.distance || 0} km</div>
+                </div>
+              </div>
+            )}
+
+            {/* Target Station & Prior Observed Delay */}
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-[10px] text-[#64748B] uppercase font-bold">Destination Node</span>
-                <div className="font-bold text-[#0B1C30] text-xs mt-0.5">{selectedTrain.destination.name}</div>
-                <div className="text-[10px] text-[#64748B]">Distance: {selectedTrain.distance} km</div>
+                <label className="block text-[11px] font-semibold text-[#44474C] uppercase tracking-wider mb-1">
+                  Target Station
+                </label>
+                <select
+                  value={targetStationCode}
+                  onChange={(e) => setTargetStationCode(e.target.value)}
+                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-2.5 py-1.5 text-[#0B1C30] focus:border-[#2563EB] focus:outline-none"
+                >
+                  {stationsList.length > 0 ? (
+                    stationsList.map((s) => (
+                      <option key={s.code} value={s.code}>
+                        {s.code} — {s.name}
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="TBM">TBM — Tambaram</option>
+                      <option value="CGL">CGL — Chengalpattu</option>
+                      <option value="MS">MS — Chennai Egmore</option>
+                      <option value="MAS">MAS — Chennai Central</option>
+                    </>
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-[#44474C] uppercase tracking-wider mb-1">
+                  Prior Observed Delay (min)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="360"
+                  value={priorDelay}
+                  onChange={(e) => setPriorDelay(e.target.value)}
+                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-2.5 py-1.5 text-[#0B1C30] focus:border-[#2563EB] focus:outline-none"
+                />
               </div>
             </div>
 
@@ -182,10 +241,12 @@ export default function PredictionPage() {
                 <label className="block text-[11px] font-semibold text-[#44474C] uppercase tracking-wider mb-1">
                   Journey Date
                 </label>
-                <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded px-3 py-1.5 text-[#0B1C30]">
-                  <Calendar className="w-3.5 h-3.5 text-[#64748B]" />
-                  <span>Today, 24 Oct</span>
-                </div>
+                <input
+                  type="date"
+                  value={journeyDate}
+                  onChange={(e) => setJourneyDate(e.target.value)}
+                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-2.5 py-1.5 text-[#0B1C30] focus:border-[#2563EB] focus:outline-none"
+                />
               </div>
 
               <div>
@@ -276,14 +337,30 @@ export default function PredictionPage() {
 
         {/* Right Column: Prediction Outcome */}
         <div className="lg:col-span-7 space-y-6">
+          {predictionError && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded text-xs text-red-800 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{predictionError}</span>
+            </div>
+          )}
+
+          {!predictionResult ? (
+            <div className="bg-white rounded border border-[#E2E8F0] p-8 shadow-xs text-center space-y-3">
+              <BrainCircuit className="w-10 h-10 text-[#2563EB] mx-auto opacity-80" />
+              <h2 className="text-sm font-bold text-[#0B1C30]">Ready for Live ML Delay Prediction</h2>
+              <p className="text-xs text-[#64748B] max-w-md mx-auto">
+                Select a train, target junction, weather parameters, and prior observed delay, then run the XGBoost inference pipeline to generate a statistical delay forecast.
+              </p>
+            </div>
+          ) : (
           <div className="bg-white rounded border border-[#E2E8F0] p-5 shadow-xs space-y-5">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <div>
                 <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
-                  Inference Result
+                  Inference Result (Statistical ML Estimate — Not Official NTES Update)
                 </span>
                 <h2 className="text-base font-bold text-[#0B1C30]">
-                  Prediction Outcome: #{predictionResult.trainNumber} {predictionResult.trainName}
+                  Prediction Outcome: #{predictionResult.trainNumber} {predictionResult.trainName} ({predictionResult.stationCode})
                 </h2>
               </div>
               <span className="text-xs font-mono font-bold text-[#2563EB] bg-[#EFF4FF] px-2.5 py-1 rounded border border-blue-200">
@@ -396,6 +473,7 @@ export default function PredictionPage() {
               </p>
             </div>
           </div>
+          )}
         </div>
       </div>
 

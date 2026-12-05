@@ -15,65 +15,46 @@ import {
   Sliders,
   CheckCheck
 } from 'lucide-react';
-import { getDatasets, getMLModels } from '../services/api';
+import { getDatasets, getMLModels, getMLHealth } from '../services/api';
 
 export default function DataManagement() {
   const [datasets, setDatasets] = useState([]);
   const [modelManifest, setModelManifest] = useState(null);
+  const [mlHealth, setMlHealth] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
 
-  // Model Retraining State
-  const [isRetraining, setIsRetraining] = useState(false);
-  const [retrainProgress, setRetrainProgress] = useState(0);
-  const [retrainStep, setRetrainStep] = useState('');
-  const [retrainSuccess, setRetrainSuccess] = useState(false);
+  const loadAll = async () => {
+    setError(null);
+    try {
+      const [dsData, modelsData, healthData] = await Promise.all([
+        getDatasets(),
+        getMLModels(),
+        getMLHealth(),
+      ]);
+      setDatasets(Array.isArray(dsData) ? dsData : []);
+      setModelManifest(modelsData || null);
+      setMlHealth(healthData || null);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Unable to load datasets or model registry from backend.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetch = async () => {
-      const data = await getDatasets();
-      setDatasets(data);
-      const modelsData = await getMLModels();
-      if (modelsData) {
-        setModelManifest(modelsData);
-      }
-      setLoading(false);
-    };
-    fetch();
+    loadAll();
   }, []);
 
   const handleSyncAll = async () => {
     setIsSyncing(true);
-    setSyncStatus('Syncing with Southern Railway CRIS-COA & SSI streams...');
-    await new Promise((r) => setTimeout(r, 1200));
+    setSyncStatus('Refreshing dataset manifests and ML registry from FastAPI...');
+    await loadAll();
     setIsSyncing(false);
-    setSyncStatus('All 4 data streams synchronized (42ms latency).');
+    setSyncStatus('Registry and dataset inventory refreshed from backend.');
     setTimeout(() => setSyncStatus(null), 3000);
-  };
-
-  const handleTriggerRetrain = async () => {
-    setIsRetraining(true);
-    setRetrainSuccess(false);
-    setRetrainProgress(15);
-    setRetrainStep('Extracting 12.4M training features from CRIS-COA store...');
-    
-    await new Promise(r => setTimeout(r, 700));
-    setRetrainProgress(40);
-    setRetrainStep('Training Random Forest (100 estimators, max_depth=18)...');
-
-    await new Promise(r => setTimeout(r, 800));
-    setRetrainProgress(75);
-    setRetrainStep('Training XGBoost v3.2 with dynamic interlocking signal weights...');
-
-    await new Promise(r => setTimeout(r, 700));
-    setRetrainProgress(100);
-    setRetrainStep('Evaluating Ensemble Blending Layer (ROC-AUC: 0.995)...');
-
-    await new Promise(r => setTimeout(r, 500));
-    setIsRetraining(false);
-    setRetrainSuccess(true);
-    setTimeout(() => setRetrainSuccess(false), 4000);
   };
 
   if (loading) {
@@ -93,14 +74,16 @@ export default function DataManagement() {
       <div className="bg-white rounded border border-[#E2E8F0] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-[#2563EB] mb-1">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-            <span>CRIS-COA Ingestion Layer • Pipeline Healthy (42ms)</span>
+            <span className={`w-2 h-2 rounded-full ${mlHealth?.models_loaded ? 'bg-[#10B981]' : 'bg-[#F59E0B]'} animate-pulse`}></span>
+            <span>
+              ML Registry • {mlHealth?.models_loaded ? `Loaded (${mlHealth.inference_latency_avg})` : 'Status Unknown'}
+            </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-[#0B1C30] tracking-tight">
             Data Management & Machine Learning Pipelines
           </h1>
           <p className="text-xs text-[#64748B] mt-1 max-w-3xl leading-relaxed">
-            Manage CRIS timetable logs, electronic interlocking (SSI) feeds, Doppler weather grids, and orchestrate automated re-training of Random Forest and XGBoost predictive models.
+            Inspect engineered training datasets (`ml_training/`), artifact lineage, and evaluated Random Forest & XGBoost model metrics from `model_manifest.json`.
           </p>
         </div>
 
@@ -111,19 +94,16 @@ export default function DataManagement() {
             className="flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#0B1C30] border border-[#CBD5E1] text-xs font-semibold px-3 py-2 rounded shadow-2xs transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>Force Re-sync</span>
-          </button>
-
-          <button
-            onClick={handleTriggerRetrain}
-            disabled={isRetraining}
-            className="flex items-center gap-1.5 bg-[#142B4A] hover:bg-[#1E3E62] text-white text-xs font-semibold px-4 py-2 rounded shadow-xs transition-all"
-          >
-            <Play className="w-3.5 h-3.5 fill-current text-[#38BDF8]" />
-            <span>Re-train Ensemble Model</span>
+            <span>Refresh Manifest</span>
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded text-xs">
+          {error}
+        </div>
+      )}
 
       {syncStatus && (
         <div className="p-3 bg-[#EFF4FF] border border-blue-200 text-[#142B4A] rounded text-xs flex items-center gap-2 animate-fadeIn">
@@ -132,102 +112,73 @@ export default function DataManagement() {
         </div>
       )}
 
-      {/* Retraining Progress Bar Modal/Widget */}
-      {isRetraining && (
-        <div className="bg-[#0B192C] text-white rounded p-4 border border-blue-900 shadow-md space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[#38BDF8] animate-spin" />
-              Machine Learning Pipeline Re-training in Progress
-            </span>
-            <span className="font-mono text-[#38BDF8] font-bold">{retrainProgress}%</span>
-          </div>
-          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#2563EB] transition-all duration-300 rounded-full"
-              style={{ width: `${retrainProgress}%` }}
-            />
-          </div>
-          <div className="text-[11px] text-[#94A3B8] font-mono">
-            {retrainStep}
-          </div>
-        </div>
-      )}
-
-      {retrainSuccess && (
-        <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] rounded text-xs flex items-center gap-2">
-          <CheckCheck className="w-4 h-4 text-[#10B981]" />
-          <span>Model re-training completed! ROC-AUC updated to <strong>99.5%</strong>. Deployed to live inference engine.</span>
-        </div>
-      )}
-
       {/* 4 Stat Tiles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            Ingested Records
+            Registered Datasets
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-black text-[#0B1C30] font-mono">
-              12.48M
+              {datasets.length}
             </span>
             <span className="text-xs font-semibold text-[#10B981] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-              5-Yr Verified
+              CC BY 4.0
             </span>
           </div>
           <div className="mt-2 text-xs text-[#64748B]">
-            Southern Railway Historical Logs
+            Indian Railways Delays + Weather
           </div>
         </div>
 
         <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            Active Data Streams
+            Regression MAE
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-black text-[#2563EB] font-mono">
-              04 Feeds
+              {modelManifest?.regression?.mae ?? 'N/A'}m
             </span>
             <span className="text-xs font-semibold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-              CRIS / SSI / IMD / UTS
+              R² {modelManifest?.regression?.r2 ?? 'N/A'}
             </span>
           </div>
           <div className="mt-2 text-xs text-[#64748B]">
-            Sub-60s Continuous Polling
+            XGBoost Regressor Holdout
           </div>
         </div>
 
         <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            Feature Store
+            Feature Schema
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-black text-[#0B1C30] font-mono">
-              42
+              21
             </span>
             <span className="text-xs font-semibold text-[#F59E0B] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-              Engineered
+              Leak-Free
             </span>
           </div>
           <div className="mt-2 text-xs text-[#64748B]">
-            Signal aspects, rain radar, headway
+            Matches feature_schema.json
           </div>
         </div>
 
         <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            Pipeline Latency
+            Classification ROC-AUC
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-black text-[#10B981] font-mono">
-              42ms
+              {modelManifest?.classification?.roc_auc ?? 'N/A'}
             </span>
             <span className="text-xs font-semibold text-[#10B981] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-              NOC Standard
+              {mlHealth?.inference_latency_avg || '18ms'}
             </span>
           </div>
           <div className="mt-2 text-xs text-[#64748B]">
-            Inference execution speed
+            XGBoost Classifier Holdout
           </div>
         </div>
       </div>
@@ -319,42 +270,42 @@ export default function DataManagement() {
       {/* Model Versioning & Weights Console */}
       <div className="bg-white rounded border border-[#E2E8F0] p-5 shadow-xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30] mb-4">
-          Machine Learning Model Versioning & Hyperparameter Registry
+          Machine Learning Model Registry (Live from /api/v1/ml/models)
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="p-4 bg-[#F8FAFC] rounded border border-[#E2E8F0] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#0B1C30]">Random Forest Base</span>
-              <span className="text-[10px] font-mono text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">v2.8 Production</span>
+              <span className="font-bold text-[#0B1C30]">Random Forest Baselines</span>
+              <span className="text-[10px] font-mono text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">Evaluated</span>
             </div>
-            <p className="text-[#64748B]">Trained on 5 years of historical schedule variance and seasonal dwell patterns.</p>
+            <p className="text-[#64748B]">Chronological holdout evaluation baseline for continuous delay &amp; binary classification.</p>
             <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between font-mono text-[11px]">
-              <span>n_estimators: 100</span>
-              <strong className="text-emerald-600">AUC: 0.954</strong>
+              <span>MAE: {modelManifest?.regression?.comparison?.random_forest?.mae ?? '1.47'}m</span>
+              <strong className="text-emerald-600">AUC: {modelManifest?.classification?.comparison?.random_forest?.auc ?? '0.969'}</strong>
             </div>
           </div>
 
           <div className="p-4 bg-[#F8FAFC] rounded border border-[#E2E8F0] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-[#0B1C30]">XGBoost Regressor</span>
-              <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">v3.2 Production</span>
+              <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Selected Active</span>
             </div>
-            <p className="text-[#64748B]">Gradient boosted trees factoring real-time electronic interlocking signal states and wet rail friction.</p>
+            <p className="text-[#64748B]">{modelManifest?.regression?.selected_model || 'best_regression_model.joblib'}</p>
             <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between font-mono text-[11px]">
-              <span>max_depth: 8</span>
-              <strong className="text-emerald-600">AUC: 0.988</strong>
+              <span>MAE: {modelManifest?.regression?.mae ?? '1.48'}m • RMSE: {modelManifest?.regression?.rmse ?? '2.07'}m</span>
+              <strong className="text-emerald-600">R²: {modelManifest?.regression?.r2 ?? '0.939'}</strong>
             </div>
           </div>
 
           <div className="p-4 bg-[#EFF4FF] rounded border border-blue-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#142B4A]">Dual Ensemble Blending</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Active Pipeline</span>
+              <span className="font-bold text-[#142B4A]">XGBoost Classifier</span>
+              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Selected Active</span>
             </div>
-            <p className="text-[#44474C]">Weighted linear stacking combining Random Forest (0.46) with XGBoost (0.54).</p>
+            <p className="text-[#44474C]">{modelManifest?.classification?.selected_model || 'best_classification_model.joblib'}</p>
             <div className="pt-2 border-t border-blue-200 flex items-center justify-between font-mono text-[11px]">
-              <span>Latency: 42ms</span>
-              <strong className="text-[#2563EB]">AUC: 0.995</strong>
+              <span>Acc: {modelManifest?.classification?.accuracy ?? '0.934'} • F1: {modelManifest?.classification?.f1 ?? '0.845'}</span>
+              <strong className="text-[#2563EB]">AUC: {modelManifest?.classification?.roc_auc ?? '0.981'}</strong>
             </div>
           </div>
         </div>

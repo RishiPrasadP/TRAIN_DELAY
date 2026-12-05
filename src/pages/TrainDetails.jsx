@@ -35,12 +35,19 @@ export default function TrainDetails() {
   const { id } = useParams();
   const [train, setTrain] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [recomputing, setRecomputing] = useState(false);
 
   const fetchDetails = async () => {
-    const data = await getTrainDetails(id || '12637');
-    setTrain(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const data = await getTrainDetails(id || '12637');
+      setTrain(data);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Failed to load train telemetry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -49,17 +56,30 @@ export default function TrainDetails() {
 
   const handleRecompute = async () => {
     setRecomputing(true);
-    await new Promise((r) => setTimeout(r, 600));
+    await fetchDetails();
     setRecomputing(false);
   };
 
-  if (loading || !train) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
           <span className="text-xs font-semibold text-[#64748B]">Loading Train Telemetry & Timeline...</span>
         </div>
+      </div>
+    );
+  }
+
+  if (error || !train) {
+    return (
+      <div className="bg-white rounded border border-red-200 p-6 shadow-xs text-center space-y-3">
+        <AlertTriangle className="w-8 h-8 text-[#DC2626] mx-auto" />
+        <h2 className="text-sm font-bold text-[#0B1C30]">Train Details Unavailable</h2>
+        <p className="text-xs text-[#64748B]">{error || 'Train not found.'}</p>
+        <Link to="/monitoring" className="inline-flex items-center gap-1.5 bg-[#142B4A] text-white text-xs font-semibold px-4 py-2 rounded">
+          Back to Fleet Monitoring
+        </Link>
       </div>
     );
   }
