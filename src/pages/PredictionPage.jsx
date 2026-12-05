@@ -19,24 +19,26 @@ import {
   Info,
   Radio
 } from 'lucide-react';
-import { predictDelay, getLiveTrains, getStations } from '../services/api';
+import { predictDelay, getLiveTrains, getStations, getMLModels, getMLHealth } from '../services/api';
 
 export default function PredictionPage() {
   const [searchParams] = useSearchParams();
   const initialTrainId = searchParams.get('train') || '12637';
 
-  // Live Trains & Stations from Database
+  // Live Trains, Stations & ML Metadata from Database / FastAPI
   const [trainsList, setTrainsList] = useState([]);
   const [stationsList, setStationsList] = useState([]);
+  const [mlModels, setMlModels] = useState(null);
+  const [mlHealth, setMlHealth] = useState(null);
   const [fleetLoading, setFleetLoading] = useState(true);
   const [fleetError, setFleetError] = useState(null);
 
   // Form State
   const [selectedTrainId, setSelectedTrainId] = useState(initialTrainId);
-  const [targetStationCode, setTargetStationCode] = useState('TBM');
+  const [targetStationCode, setTargetStationCode] = useState('');
   const [journeyDate, setJourneyDate] = useState(new Date().toISOString().split('T')[0]);
   const [priorDelay, setPriorDelay] = useState('0');
-  const [modelType, setModelType] = useState('Dual-Model Ensemble (XGBoost Regressor + Classifier)');
+  const [modelType, setModelType] = useState('XGBoost Regressor + XGBoost Classifier');
   const [weather, setWeather] = useState('Normal');
   const [signalHold, setSignalHold] = useState(false);
   const [timeSlot, setTimeSlot] = useState('Peak (21:40)');
@@ -47,17 +49,29 @@ export default function PredictionPage() {
   useEffect(() => {
     const loadFleet = async () => {
       try {
-        const [trainsRes, stationsRes] = await Promise.all([getLiveTrains(), getStations()]);
-        if (Array.isArray(trainsRes) && trainsRes.length > 0) {
-          setTrainsList(trainsRes);
-          const matched = trainsRes.find(t => t.id === initialTrainId || t.number === initialTrainId);
+        const [trainsRes, stationsRes, modelsRes, healthRes] = await Promise.allSettled([
+          getLiveTrains(),
+          getStations(),
+          getMLModels(),
+          getMLHealth(),
+        ]);
+        if (trainsRes.status === 'fulfilled' && Array.isArray(trainsRes.value) && trainsRes.value.length > 0) {
+          setTrainsList(trainsRes.value);
+          const matched = trainsRes.value.find(t => t.id === initialTrainId || t.number === initialTrainId);
           if (!matched) {
-            setSelectedTrainId(trainsRes[0].number);
+            setSelectedTrainId(trainsRes.value[0].number);
           }
+        } else if (trainsRes.status === 'rejected') {
+          setFleetError(trainsRes.reason?.response?.data?.detail || trainsRes.reason?.message || 'Unable to load trains from PostgreSQL.');
         }
-        if (Array.isArray(stationsRes) && stationsRes.length > 0) {
-          setStationsList(stationsRes);
+
+        if (stationsRes.status === 'fulfilled' && Array.isArray(stationsRes.value) && stationsRes.value.length > 0) {
+          setStationsList(stationsRes.value);
+          const tbm = stationsRes.value.find(s => s.code === 'TBM');
+          setTargetStationCode(tbm ? tbm.code : stationsRes.value[0].code);
         }
+        if (modelsRes.status === 'fulfilled') setMlModels(modelsRes.value);
+        if (healthRes.status === 'fulfilled') setMlHealth(healthRes.value);
       } catch (err) {
         setFleetError(err.response?.data?.detail || err.message || 'Unable to load trains from PostgreSQL.');
       } finally {
@@ -107,24 +121,26 @@ export default function PredictionPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono text-[#2563EB] mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-pulse"></span>
-              <span>AI Engine Online • SR-MAS Hub Cluster / Inference Pipeline v3.28</span>
+              <span className={`w-2 h-2 rounded-full ${mlHealth?.models_loaded ? 'bg-[#10B981]' : 'bg-[#2563EB]'} animate-pulse`}></span>
+              <span>
+                {mlHealth?.models_loaded ? `ML Engine Ready • Latency ${mlHealth.inference_latency_avg}` : 'Checking ML Inference Engine...'}
+              </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-[#0B1C30] tracking-tight">
               AI Delay Prediction Engine • Machine Learning Inference Lab
             </h1>
             <p className="text-xs text-[#64748B] mt-1 max-w-3xl leading-relaxed">
-              Dual-model ensemble (Random Forest & XGBoost v3.2) trained on 5 years of Southern Railway schedule logs, interlocking signal states, weather telemetry, and passenger load indexes.
+              {mlModels?.disclaimer || 'XGBoost Regression and Classification pipelines trained on Indian Railways Delays and Open-Meteo weather telemetry.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="bg-[#00174B] text-[#b3d1fd] px-3 py-1.5 rounded font-mono font-semibold flex items-center gap-1.5 border border-blue-900/50">
               <BrainCircuit className="w-3.5 h-3.5 text-[#38BDF8]" />
-              <span>RF 0.46 : XGB 0.54</span>
+              <span>MAE: {mlModels?.regression?.mae ?? '—'}m • R²: {mlModels?.regression?.r2 ?? '—'}</span>
             </span>
             <span className="bg-[#EFF4FF] text-[#2563EB] px-3 py-1.5 rounded font-medium border border-blue-200">
-              AUC-ROC: 0.962
+              ROC-AUC: {mlModels?.classification?.roc_auc ?? '—'}
             </span>
           </div>
         </div>
@@ -210,12 +226,7 @@ export default function PredictionPage() {
                       </option>
                     ))
                   ) : (
-                    <>
-                      <option value="TBM">TBM — Tambaram</option>
-                      <option value="CGL">CGL — Chengalpattu</option>
-                      <option value="MS">MS — Chennai Egmore</option>
-                      <option value="MAS">MAS — Chennai Central</option>
-                    </>
+                    <option value="">{fleetLoading ? 'Loading stations from PostgreSQL...' : 'No stations loaded'}</option>
                   )}
                 </select>
               </div>
@@ -398,30 +409,23 @@ export default function PredictionPage() {
               </div>
             </div>
 
-            {/* Probability Breakdown Distribution */}
+            {/* Probability Breakdown Distribution (Binary XGBoost Classifier Output) */}
             <div>
               <span className="text-xs font-bold text-[#0B1C30] uppercase tracking-wider block mb-2">
-                Probabilistic Delay Classification
+                XGBoost Binary Classification Probability (&gt; 15 min Threshold)
               </span>
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 bg-[#ECFDF5] rounded border border-[#A7F3D0]">
-                  <span className="text-[10px] font-bold text-[#065F46] uppercase">On-Time (&lt;3m)</span>
+                  <span className="text-[10px] font-bold text-[#065F46] uppercase">On-Time (&le; 15 min)</span>
                   <div className="text-xl font-black text-[#065F46] font-mono mt-1">
                     {predictionResult.probabilityDistribution.onTime}%
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#FFFBEB] rounded border border-[#FDE68A]">
-                  <span className="text-[10px] font-bold text-[#92400E] uppercase">Moderate (3-15m)</span>
-                  <div className="text-xl font-black text-[#92400E] font-mono mt-1">
-                    {predictionResult.probabilityDistribution.moderate}%
-                  </div>
-                </div>
-
                 <div className="p-3 bg-[#FEF2F2] rounded border border-[#FECACA]">
-                  <span className="text-[10px] font-bold text-[#991B1B] uppercase">Severe (&gt;15m)</span>
+                  <span className="text-[10px] font-bold text-[#991B1B] uppercase">Delayed (&gt; 15 min)</span>
                   <div className="text-xl font-black text-[#991B1B] font-mono mt-1">
-                    {predictionResult.probabilityDistribution.severe}%
+                    {predictionResult.probabilityDistribution.delayed ?? 0}%
                   </div>
                 </div>
               </div>
@@ -477,42 +481,50 @@ export default function PredictionPage() {
         </div>
       </div>
 
-      {/* Subdivision Interlocking & Block Status */}
+      {/* Active Model Telemetry & Feature Boundary Audit */}
       <div className="bg-white rounded border border-[#E2E8F0] p-5 shadow-xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30] mb-3">
-          Subdivision Section Interlocking & Block Status (MAS – MS – TBM – CGL)
+          Model Lineage &amp; Input Feature Boundaries
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-[#0B1C30]">MAS Central Quad</span>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">Optimal</span>
+              <span className="font-bold text-[#0B1C30]">Regression Model</span>
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                {mlHealth?.models_loaded ? 'Loaded' : 'Pending'}
+              </span>
             </div>
-            <p className="text-[#64748B]">All 8 electronic interlocking routes cleared for full line speed.</p>
+            <p className="text-[#64748B]">{mlModels?.regression?.selected_model || 'XGBoost Regressor'}</p>
           </div>
 
           <div className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-[#0B1C30]">MS Egmore South</span>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">Normal</span>
+              <span className="font-bold text-[#0B1C30]">Classification Model</span>
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                ROC-AUC {mlModels?.classification?.roc_auc ?? '—'}
+              </span>
             </div>
-            <p className="text-[#64748B]">Platform 4 & 5 turnarounds operating within 3.5 min margin.</p>
+            <p className="text-[#64748B]">{mlModels?.classification?.selected_model || 'XGBoost Classifier'}</p>
           </div>
 
           <div className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-[#0B1C30]">TBM Yard Pt 41</span>
-              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">Caution</span>
+              <span className="font-bold text-[#0B1C30]">Weather Inputs</span>
+              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                {predictionResult?.dataAvailability?.weather_telemetry ? 'Active' : 'Form Input'}
+              </span>
             </div>
-            <p className="text-[#64748B]">Single-block signal hold due to preceding fast EMU headway.</p>
+            <p className="text-[#64748B]">Temperature, rainfall, humidity &amp; wind vector passed to 21-feature builder.</p>
           </div>
 
           <div className="p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-[#0B1C30]">CGL Mainline Junction</span>
-              <span className="text-[10px] font-bold text-red-700 bg-red-50 px-1.5 py-0.2 rounded border border-red-200">Hold #3B</span>
+              <span className="font-bold text-[#0B1C30]">Prediction Notice</span>
+              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                Statistical ML
+              </span>
             </div>
-            <p className="text-[#64748B]">Track circuit relay fault under section controller maintenance.</p>
+            <p className="text-[#64748B]">Forecasts estimate delay probability and are not official NTES live positions.</p>
           </div>
         </div>
       </div>

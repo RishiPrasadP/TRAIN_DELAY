@@ -19,17 +19,21 @@ import {
   Database,
   Building2
 } from 'lucide-react';
-import { predictDelay, getLiveTrains, getDashboardStats } from '../services/api';
+import { predictDelay, getLiveTrains, getDashboardStats, getMLHealth, getMLModels } from '../services/api';
 
 export default function LandingPage() {
   const navigate = useNavigate();
 
-  // Live Fleet & Stations from Backend
+  // Live Fleet, Stations & ML Telemetry from Backend
   const [fleetTrains, setFleetTrains] = useState([]);
   const [corridorStations, setCorridorStations] = useState([]);
+  const [dashStats, setDashStats] = useState(null);
+  const [mlHealth, setMlHealth] = useState(null);
+  const [mlModels, setMlModels] = useState(null);
+  const [fleetLoading, setFleetLoading] = useState(true);
 
   // Quick Predictor State
-  const [selectedTrain, setSelectedTrain] = useState('12637');
+  const [selectedTrain, setSelectedTrain] = useState('');
   const [weather, setWeather] = useState('Clear / Normal');
   const [signalStatus, setSignalStatus] = useState('Normal');
   const [isPredicting, setIsPredicting] = useState(false);
@@ -39,16 +43,28 @@ export default function LandingPage() {
   useEffect(() => {
     const loadInitial = async () => {
       try {
-        const [trainsRes, dashRes] = await Promise.all([getLiveTrains(), getDashboardStats()]);
-        if (Array.isArray(trainsRes) && trainsRes.length > 0) {
-          setFleetTrains(trainsRes);
-          setSelectedTrain(trainsRes[0].number);
+        const [trainsRes, dashRes, healthRes, modelsRes] = await Promise.allSettled([
+          getLiveTrains(),
+          getDashboardStats(),
+          getMLHealth(),
+          getMLModels(),
+        ]);
+        if (trainsRes.status === 'fulfilled' && Array.isArray(trainsRes.value) && trainsRes.value.length > 0) {
+          setFleetTrains(trainsRes.value);
+          setSelectedTrain(trainsRes.value[0].number);
         }
-        if (dashRes?.stations) {
-          setCorridorStations(dashRes.stations.slice(0, 4));
+        if (dashRes.status === 'fulfilled' && dashRes.value) {
+          setDashStats(dashRes.value.stats || null);
+          setCorridorStations((dashRes.value.stations || []).slice(0, 4));
         }
-      } catch (err) {
-        // Keep empty list rather than injecting mock data
+        if (healthRes.status === 'fulfilled' && healthRes.value) {
+          setMlHealth(healthRes.value);
+        }
+        if (modelsRes.status === 'fulfilled' && modelsRes.value) {
+          setMlModels(modelsRes.value);
+        }
+      } finally {
+        setFleetLoading(false);
       }
     };
     loadInitial();
@@ -56,13 +72,14 @@ export default function LandingPage() {
 
   const handleQuickPredict = async (e) => {
     e.preventDefault();
+    if (!selectedTrain) return;
     setIsPredicting(true);
     setPredictError(null);
     const chosenTrain = fleetTrains.find(t => t.number === selectedTrain || t.id === selectedTrain);
 
     try {
       const res = await predictDelay({
-        trainNumber: chosenTrain?.number || selectedTrain || '12637',
+        trainNumber: chosenTrain?.number || selectedTrain,
         trainName: chosenTrain?.name || 'Express Service',
         stationCode: chosenTrain?.destination?.code || 'TBM',
         currentDelay: chosenTrain?.delayMinutes || 0,
@@ -90,16 +107,16 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-6 text-[11px] font-mono">
             <span className="flex items-center gap-1.5">
-              <Train className="w-3.5 h-3.5 text-[#38BDF8]" /> Active Rakes: <strong className="text-white font-bold">142</strong>
+              <Train className="w-3.5 h-3.5 text-[#38BDF8]" /> Monitored Trains: <strong className="text-white font-bold">{dashStats?.activeRakes ?? '—'}</strong>
             </span>
             <span className="flex items-center gap-1.5">
-              <Gauge className="w-3.5 h-3.5 text-[#10B981]" /> Punctuality Index: <strong className="text-[#10B981] font-bold">81.7%</strong>
+              <Gauge className="w-3.5 h-3.5 text-[#10B981]" /> Punctuality Index: <strong className="text-[#10B981] font-bold">{dashStats ? `${dashStats.punctualityRate}%` : '—'}</strong>
             </span>
             <span className="flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-[#F59E0B]" /> Inference Latency: <strong className="text-white font-bold">42ms</strong>
+              <Zap className="w-3.5 h-3.5 text-[#F59E0B]" /> Inference Latency: <strong className="text-white font-bold">{mlHealth?.inference_latency_avg ?? '—'}</strong>
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8]" /> Dual-Model Acc: <strong className="text-[#38BDF8] font-bold">99.4%</strong>
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8]" /> Classifier ROC-AUC: <strong className="text-[#38BDF8] font-bold">{mlModels?.classification?.roc_auc ? `${(mlModels.classification.roc_auc * 100).toFixed(1)}%` : '—'}</strong>
             </span>
           </div>
         </div>
@@ -159,7 +176,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#44474C] max-w-xl leading-relaxed">
-                Intelligent railway monitoring and delay forecasting platform powered by dual-model Machine Learning (Random Forest & XGBoost v3). Built on 5+ years of Southern Railway schedule telemetry, interlocking signal states, and weather dynamics across Chennai Central (MAS), Egmore (MS), Tambaram (TBM), and Chengalpattu (CGL).
+                Intelligent railway monitoring and delay forecasting platform powered by trained Random Forest and XGBoost Machine Learning pipelines on Indian Railways Delays and Open-Meteo weather telemetry.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -228,7 +245,7 @@ export default function LandingPage() {
                       className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded px-3 py-2 text-xs text-[#0B1C30] font-medium focus:outline-none focus:border-[#2563EB]"
                     >
                       {fleetTrains.length === 0 ? (
-                        <option value="12637">12637 — Pandian Superfast Express (Backend Offline/Loading)</option>
+                        <option value="">{fleetLoading ? 'Loading fleet from PostgreSQL...' : 'Backend offline — start FastAPI server'}</option>
                       ) : (
                         fleetTrains.map((t) => (
                           <option key={t.id} value={t.number}>
@@ -273,8 +290,8 @@ export default function LandingPage() {
 
                   <button
                     type="submit"
-                    disabled={isPredicting}
-                    className="w-full bg-[#142B4A] hover:bg-[#1E3E62] text-white font-semibold py-2.5 rounded transition-all shadow-sm flex items-center justify-center gap-2 mt-2"
+                    disabled={isPredicting || fleetTrains.length === 0}
+                    className="w-full bg-[#142B4A] hover:bg-[#1E3E62] disabled:opacity-60 text-white font-semibold py-2.5 rounded transition-all shadow-sm flex items-center justify-center gap-2 mt-2"
                   >
                     {isPredicting ? (
                       <>
@@ -415,7 +432,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-base font-bold text-[#0B1C30] mb-2">AI Delay Prediction</h3>
               <p className="text-xs text-[#64748B] leading-relaxed mb-4">
-                Dual-model ensemble (Random Forest & XGBoost) estimating arrival variance with 99.4% ROC-AUC precision.
+                XGBoost Regressor &amp; Classifier pipelines estimating arrival delay minutes and delay probability ({mlModels?.classification?.roc_auc ? `${(mlModels.classification.roc_auc * 100).toFixed(1)}% ROC-AUC` : 'evaluated on holdout data'}).
               </p>
               <Link to="/predict" className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1">
                 <span>Inference Lab</span>
@@ -519,7 +536,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#E2E8F0] text-[11px] text-[#2563EB] font-semibold">
-                ✓ 42ms Inference Latency
+                ✓ {mlHealth?.inference_latency_avg ? `${mlHealth.inference_latency_avg} Avg Inference` : 'Real-Time Inference'}
               </div>
             </div>
 
@@ -553,20 +570,22 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div className="p-4 rounded bg-[#00174B]/70 border border-blue-900/50">
-              <span className="text-3xl lg:text-4xl font-black text-white tabular-nums">12.4M+</span>
-              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Historical Run Logs Ingested</p>
+              <span className="text-3xl lg:text-4xl font-black text-white tabular-nums">{dashStats?.totalPredictions ?? '—'}</span>
+              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Predictions Stored in PostgreSQL</p>
             </div>
             <div className="p-4 rounded bg-[#00174B]/70 border border-blue-900/50">
-              <span className="text-3xl lg:text-4xl font-black text-[#10B981] tabular-nums">99.4%</span>
-              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Dual-Model ROC-AUC Score</p>
+              <span className="text-3xl lg:text-4xl font-black text-[#10B981] tabular-nums">
+                {mlModels?.classification?.roc_auc ? `${(mlModels.classification.roc_auc * 100).toFixed(1)}%` : '—'}
+              </span>
+              <p className="text-xs text-[#94A3B8] mt-1 font-medium">XGBoost Classifier ROC-AUC</p>
             </div>
             <div className="p-4 rounded bg-[#00174B]/70 border border-blue-900/50">
-              <span className="text-3xl lg:text-4xl font-black text-[#38BDF8] tabular-nums">42ms</span>
-              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Real-Time ML Latency</p>
+              <span className="text-3xl lg:text-4xl font-black text-[#38BDF8] tabular-nums">{mlHealth?.inference_latency_avg ?? '—'}</span>
+              <p className="text-xs text-[#94A3B8] mt-1 font-medium">ML Inference Latency</p>
             </div>
             <div className="p-4 rounded bg-[#00174B]/70 border border-blue-900/50">
-              <span className="text-3xl lg:text-4xl font-black text-[#F59E0B] tabular-nums">142</span>
-              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Simultaneous Monitored Trains</p>
+              <span className="text-3xl lg:text-4xl font-black text-[#F59E0B] tabular-nums">{dashStats?.activeRakes ?? '—'}</span>
+              <p className="text-xs text-[#94A3B8] mt-1 font-medium">Registered Fleet Trains</p>
             </div>
           </div>
         </div>

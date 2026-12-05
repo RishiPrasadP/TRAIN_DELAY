@@ -2,6 +2,8 @@ from typing import Optional, List, Dict, Any
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from app.models.train import Train
+from app.models.prediction import Prediction
+from app.models.historical_delay import HistoricalDelay
 from app.repositories.train_repo import train_repo
 from app.repositories.station_repo import station_repo
 from app.repositories.schedule_repo import schedule_repo
@@ -22,10 +24,40 @@ class TrainService:
             )
 
         schedules = schedule_repo.get_by_train_id(db, train.id)
-        
-        # Build ordered stop timeline
+        latest_pred = (
+            db.query(Prediction)
+            .filter(Prediction.train_id == train.id)
+            .order_by(Prediction.created_at.desc())
+            .first()
+        )
+        latest_hist = None if latest_pred else (
+            db.query(HistoricalDelay)
+            .filter(HistoricalDelay.train_id == train.id)
+            .order_by(HistoricalDelay.created_at.desc())
+            .first()
+        )
+
+        if latest_pred is not None:
+            delay_mins = round(float(latest_pred.predicted_arrival_delay_minutes), 1)
+            target_station_id = latest_pred.current_station_id
+            shap_factors = latest_pred.feature_contributions if isinstance(latest_pred.feature_contributions, list) else []
+            status_note = latest_pred.recommended_dispatch_action
+        elif latest_hist is not None:
+            delay_mins = round(float(latest_hist.arrival_delay_minutes), 1)
+            target_station_id = latest_hist.station_id
+            shap_factors = []
+            status_note = f"Historical record ({latest_hist.delay_reason})"
+        else:
+            delay_mins = 0.0
+            target_station_id = None
+            shap_factors = []
+            status_note = "Timetable schedule loaded from PostgreSQL; run AI inference for updated forecast."
+
+        # Build ordered stop timeline from DB schedules
         stops = []
         for s in schedules:
+            stop_delay = delay_mins if (target_station_id and s.station_id == target_station_id) else 0.0
+            stop_status = "Current" if (target_station_id and s.station_id == target_station_id) else "Upcoming"
             stops.append(ScheduleItemOut(
                 id=s.id,
                 station_id=s.station_id,
@@ -34,34 +66,34 @@ class TrainService:
                 stop_sequence=s.stop_sequence,
                 scheduled_arrival=s.scheduled_arrival,
                 scheduled_departure=s.scheduled_departure,
-                actual_departure=s.scheduled_departure if s.stop_sequence > 3 else "Passed",
-                delay_minutes=18.0 if s.station.code == "TBM" else (4.0 if s.station.code == "MBM" else 0.0),
+                actual_departure=s.scheduled_departure,
+                delay_minutes=stop_delay,
                 distance_from_source_km=s.distance_from_source_km,
                 platform_number=s.platform_number,
-                status="Current" if s.station.code == "TBM" else ("Passed" if s.stop_sequence < 3 else "Upcoming"),
+                status=stop_status,
                 stop_duration_minutes=s.stop_duration_minutes,
             ))
 
-        # Dynamic location status note based on train
+        orig_name = train.origin_station.name if train.origin_station else "Origin"
+        orig_code = train.origin_station.code if train.origin_station else ""
         current_loc = {
-            "station": "Tambaram (TBM)" if train.train_number == "12637" else f"{train.origin_station.name} Section",
-            "block": "Block Sec: TBM Yard Pt 41" if train.train_number == "12637" else "Normal Block Clear",
-            "statusNote": "Signal clearance wait at TBM Yard Pt 41" if train.train_number == "12637" else "Running on schedule",
+            "station": f"{orig_name} ({orig_code})" if orig_code else orig_name,
+            "block": train.route_name or "Mainline",
+            "statusNote": status_note,
         }
+        if latest_pred and latest_pred.current_station:
+            current_loc["station"] = f"{latest_pred.current_station.name} ({latest_pred.current_station.code})"
 
-        bottlenecks = [
-            {"name": "TBM Interlocking Loop Pt 41", "severity": "Critical", "impact": "+8.4m", "reason": "Preceding EMU Headway hold"},
-            {"name": "CGL Junction Quad Convergence", "severity": "Moderate", "impact": "+3.2m", "reason": "Freight slot crossing"}
-        ] if train.train_number == "12637" else []
+        bottlenecks = []
+        if delay_mins > 15:
+            bottlenecks.append({
+                "name": current_loc["station"],
+                "severity": "Critical",
+                "impact": f"+{delay_mins}m",
+                "reason": status_note,
+            })
 
-        shap_factors = [
-            {"feature": "Signal clearance wait at TBM Yard", "impact": 8.4, "direction": "delay", "unit": "+8.4m"},
-            {"feature": "Preceding EMU headway conflict", "impact": 5.2, "direction": "delay", "unit": "+5.2m"},
-            {"feature": "High-speed clearance chord section CGL-VM", "impact": -3.9, "direction": "recovery", "unit": "-3.9m"}
-        ]
-
-        delay_mins = 18.0 if train.train_number == "12637" else (42.0 if train.train_number == "16127" else 0.0)
-        delay_var = f"+{int(delay_mins)} min" if delay_mins > 0 else "0 min"
+        delay_var = f"+{int(round(delay_mins))} min" if delay_mins > 0 else "0 min"
         status_label = "Severe" if delay_mins > 15 else ("Delayed" if delay_mins > 2 else "On-Time")
 
         return TrainDetailOut(
@@ -84,10 +116,12 @@ class TrainService:
             delay_minutes=delay_mins,
             delay_variance=delay_var,
             status=status_label,
-            speed=72 if train.train_number == "12637" else (128 if train.train_number == "20607" else 0),
+            speed=0,
             stops=stops,
             bottlenecks=bottlenecks,
-            shap_factors=shap_factors
+            shap_factors=shap_factors,
+            latest_delay_minutes=delay_mins,
+            latest_status=status_label,
         )
 
     def search_routes(self, db: Session, origin_code: str, dest_code: str) -> List[RouteSearchResult]:

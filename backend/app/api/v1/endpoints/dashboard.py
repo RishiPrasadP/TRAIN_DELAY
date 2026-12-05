@@ -1,14 +1,15 @@
 import os
 from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.core.config import settings
 from app.models.train import Train
 from app.models.station import Station
+from app.models.schedule import Schedule
 from app.models.prediction import Prediction
 from app.models.historical_delay import HistoricalDelay
 from app.models.alert import AlertSubscription
@@ -130,6 +131,44 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> Dict[str, Any]:
     def _pct(val: int) -> float:
         return round((val / total_trains) * 100.0, 1) if total_trains > 0 else 0.0
 
+    # Compute hourly trends from PostgreSQL Schedule & Prediction timestamps
+    all_schedules = db.query(Schedule).all()
+    all_preds = db.query(Prediction).all()
+    buckets = {h: {"hour": f"{h:02d}:00", "scheduled": 0, "onTime": 0, "delayed": 0, "delays": []} for h in (0, 4, 8, 12, 16, 20)}
+
+    def _bucket_hour(hour_val: int) -> int:
+        return (hour_val // 4) * 4
+
+    for sc in all_schedules:
+        ts_str = sc.scheduled_departure if sc.scheduled_departure != "Terminus" else sc.scheduled_arrival
+        if ts_str and ":" in ts_str:
+            try:
+                hr = int(ts_str.split(":")[0][-2:]) % 24
+                buckets[_bucket_hour(hr)]["scheduled"] += 1
+            except Exception:
+                pass
+
+    for pr in all_preds:
+        hr = pr.created_at.hour if pr.created_at else 12
+        b = buckets[_bucket_hour(hr)]
+        d = float(pr.predicted_arrival_delay_minutes)
+        b["delays"].append(d)
+        if d > 2.0:
+            b["delayed"] += 1
+        else:
+            b["onTime"] += 1
+
+    hourly_trends = [
+        {
+            "hour": b["hour"],
+            "scheduled": b["scheduled"],
+            "onTime": b["onTime"],
+            "delayed": b["delayed"],
+            "avgDelay": round(sum(b["delays"]) / len(b["delays"]), 1) if b["delays"] else 0.0,
+        }
+        for b in buckets.values()
+    ]
+
     return {
         "stats": {
             "totalMonitored": total_trains,
@@ -147,20 +186,13 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> Dict[str, Any]:
             "shiftHours": "00:00 – 24:00",
             "activeAlerts": active_alerts,
             "totalPredictions": total_predictions,
-            "networkSpeedAvg": 88,
+            "networkSpeedAvg": 0,
             "masDivisionEfficiency": punctuality,
             "mlPipelineOnline": model_loader.is_loaded,
             "lastUpdated": datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
         },
         "stations": stations_data,
-        "hourlyTrends": [
-            {"hour": "00:00", "scheduled": 15, "onTime": 14, "delayed": 1, "avgDelay": 3.2},
-            {"hour": "04:00", "scheduled": 24, "onTime": 22, "delayed": 2, "avgDelay": 4.1},
-            {"hour": "08:00", "scheduled": 45, "onTime": 38, "delayed": 7, "avgDelay": 11.4},
-            {"hour": "12:00", "scheduled": 37, "onTime": 32, "delayed": 5, "avgDelay": 8.9},
-            {"hour": "16:00", "scheduled": 50, "onTime": 41, "delayed": 9, "avgDelay": 14.8},
-            {"hour": "20:00", "scheduled": 54, "onTime": 46, "delayed": 8, "avgDelay": 12.3}
-        ],
+        "hourlyTrends": hourly_trends,
         "punctualityBreakdown": [
             {"name": "On-Time (<= 2m)", "value": on_time_count, "percentage": _pct(on_time_count), "color": "#16A34A"},
             {"name": "Minor Delay (3-15m)", "value": minor_delayed_count, "percentage": _pct(minor_delayed_count), "color": "#EAB308"},
@@ -170,7 +202,10 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> Dict[str, Any]:
     }
 
 @router.get("/analytics", summary="Get corridor analytics and efficiency metrics")
-def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
+def get_analytics(
+    timeframe: str = Query("7d", pattern="^(24h|7d|30d)$", description="Lookback window: 24h, 7d, or 30d"),
+    db: Session = Depends(get_db)
+) -> Dict[str, Any]:
     """Retrieve historical and operational analytics metrics aligned with AnalyticsPage."""
     manifest = model_registry.get_manifest()
     reg_metrics = manifest.get("regression", {})
@@ -181,12 +216,21 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
     rf_acc = round(float(rf_comp.get("auc", 0.969)) * 100, 1)
     xgb_acc = round(float(xgb_comp.get("auc", 0.981)) * 100, 1)
 
-    # Query real historical delay stats grouped by train / station
+    days = 1 if timeframe == "24h" else (30 if timeframe == "30d" else 7)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+
+    # Query real historical & prediction stats grouped by train within timeframe
     trains = train_repo.get_multi(db, limit=20)
     corridor_perf = []
     for t in trains:
-        hist_rows = db.query(HistoricalDelay).filter(HistoricalDelay.train_id == t.id).all()
-        pred_rows = db.query(Prediction).filter(Prediction.train_id == t.id).all()
+        hist_rows = db.query(HistoricalDelay).filter(
+            HistoricalDelay.train_id == t.id,
+            HistoricalDelay.created_at >= cutoff
+        ).all()
+        pred_rows = db.query(Prediction).filter(
+            Prediction.train_id == t.id,
+            Prediction.created_at >= cutoff
+        ).all()
         delays = [r.arrival_delay_minutes for r in hist_rows] + [p.predicted_arrival_delay_minutes for p in pred_rows]
         avg_d = round(sum(delays) / len(delays), 1) if delays else 0.0
         on_time_n = sum(1 for d in delays if d <= 15.0)
@@ -197,12 +241,13 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
             "corridor": f"{orig} – {dest} ({t.train_number} {t.name})",
             "punctuality": punct,
             "avgDelay": avg_d,
-            "volume": max(1, len(delays)),
+            "volume": len(delays),
         })
 
-    # Delay root causes from HistoricalDelay
+    # Delay root causes from HistoricalDelay within timeframe
     reason_rows = (
         db.query(HistoricalDelay.delay_reason, func.count(HistoricalDelay.id))
+        .filter(HistoricalDelay.created_at >= cutoff)
         .group_by(HistoricalDelay.delay_reason)
         .all()
     )
@@ -222,6 +267,26 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
             {"cause": "No Recorded Delay Incidents", "count": 0, "percentage": 100, "color": "#16A34A"}
         ]
 
+    # Station bottlenecks aggregated from HistoricalDelay
+    stn_rows = (
+        db.query(Station.name, Station.code, func.avg(HistoricalDelay.arrival_delay_minutes), func.count(HistoricalDelay.id))
+        .join(HistoricalDelay, HistoricalDelay.station_id == Station.id)
+        .filter(HistoricalDelay.created_at >= cutoff)
+        .group_by(Station.id, Station.name, Station.code)
+        .order_by(func.avg(HistoricalDelay.arrival_delay_minutes).desc())
+        .limit(5)
+        .all()
+    )
+    station_bottlenecks = [
+        {
+            "station": f"{name} ({code})",
+            "congestionIndex": round(min(1.0, float(avg_d or 0) / 30.0), 2),
+            "avgDwellMinutes": round(float(avg_d or 0), 1),
+            "conflictCount": cnt,
+        }
+        for name, code, avg_d, cnt in stn_rows
+    ]
+
     avg_overall = round(
         sum(c["avgDelay"] for c in corridor_perf) / len(corridor_perf), 1
     ) if corridor_perf else 0.0
@@ -230,6 +295,7 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
     ) if corridor_perf else 100.0
 
     return {
+        "timeframe": timeframe,
         "corridorPunctuality": punct_overall,
         "averageDelayMinutes": avg_overall,
         "peakHourDelayMinutes": avg_overall,
@@ -239,13 +305,10 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
         "regressionMae": reg_metrics.get("mae", 1.48),
         "corridorPerformance": corridor_perf,
         "modelAccuracy": [
-            {"date": "Holdout Baseline", "randomForest": rf_acc, "xgboost": xgb_acc, "ensemble": xgb_acc}
+            {"date": f"Holdout ({timeframe})", "randomForest": rf_acc, "xgboost": xgb_acc, "ensemble": xgb_acc}
         ],
         "delayCauses": delay_causes,
-        "stationBottlenecks": [
-            {"station": "Tambaram (TBM)", "congestionIndex": 0.82, "avgDwellMinutes": 2.0, "conflictCount": 0},
-            {"station": "Chengalpattu (CGL)", "congestionIndex": 0.82, "avgDwellMinutes": 2.0, "conflictCount": 0},
-        ]
+        "stationBottlenecks": station_bottlenecks
     }
 
 @router.get("/datasets", summary="List managed datasets and model manifests")

@@ -23,6 +23,9 @@ export const getLiveTrains = async (filters = {}) => {
       const destCode = t.destination_station?.code || 'MDU';
       const destName = t.destination_station?.name || 'Destination Station';
 
+      const delayMins = Number(t.latest_delay_minutes ?? 0);
+      const tStatus = t.latest_status || 'On-Time';
+
       return {
         id: String(t.id),
         number: t.train_number,
@@ -31,16 +34,21 @@ export const getLiveTrains = async (filters = {}) => {
         typeCode: resolveTypeCode(t.train_type || ''),
         priority: t.priority || 'STANDARD',
         origin: { code: origCode, name: origName },
-        destination: { code: destCode, name: destName, schedArr: 'Scheduled', predArr: 'Run AI Check' },
+        destination: {
+          code: destCode,
+          name: destName,
+          schedArr: 'Timetable',
+          predArr: delayMins > 0 ? `+${Math.round(delayMins)}m var` : 'On Schedule'
+        },
         currentLocation: {
           station: `${origName} (${origCode})`,
           block: t.route_name || 'Mainline Corridor',
         },
         scheduledDeparture: 'Scheduled',
         actualDeparture: 'N/A',
-        delayMinutes: 0.0,
-        delayVariance: '0 min',
-        status: 'On-Time',
+        delayMinutes: delayMins,
+        delayVariance: delayMins > 0 ? `+${Math.round(delayMins)} min` : '0 min',
+        status: tStatus,
         platform: '1',
         speed: 0,
         maxMps: t.max_mps || 110,

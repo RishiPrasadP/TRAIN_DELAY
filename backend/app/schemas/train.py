@@ -51,6 +51,8 @@ class TrainOut(TrainBase):
     id: int
     origin_station: Optional[StationOut] = None
     destination_station: Optional[StationOut] = None
+    latest_delay_minutes: Optional[float] = 0.0
+    latest_status: Optional[str] = "On-Time"
 
     class Config:
         from_attributes = True

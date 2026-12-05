@@ -5,12 +5,17 @@ export const getDashboardStats = async () => {
   return response.data;
 };
 
-export const getAnalyticsData = async () => {
-  const response = await apiClient.get('/analytics');
+export const getAnalyticsData = async (timeframe = '7d') => {
+  const response = await apiClient.get('/analytics', { params: { timeframe } });
   return response.data;
 };
 
 export const getDatasets = async () => {
   const response = await apiClient.get('/datasets');
+  return response.data;
+};
+
+export const getIntegrationsStatus = async () => {
+  const response = await apiClient.get('/integrations/status');
   return response.data;
 };

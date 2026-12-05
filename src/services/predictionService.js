@@ -40,10 +40,10 @@ export const predictDelay = async (payload) => {
       confidenceScore: data.confidence_score,
       delayProbability: data.delay_probability,
       classification: data.status_label,
+      isDelayed: data.is_delayed === 1,
       probabilityDistribution: {
         onTime: Math.round((1 - data.delay_probability) * 100),
-        moderate: Math.round(data.delay_probability * 65),
-        severe: Math.round(data.delay_probability * 35)
+        delayed: Math.round(data.delay_probability * 100)
       },
       featureContributions: data.feature_contributions,
       recommendedDispatchAction: data.recommended_dispatch_action,
@@ -54,12 +54,8 @@ export const predictDelay = async (payload) => {
 };
 
 export const getPredictionHistory = async (skip = 0, limit = 50) => {
-  try {
-    const res = await apiClient.get('/predictions/history', { params: { skip, limit } });
-    return res.data;
-  } catch (err) {
-    return [];
-  }
+  const res = await apiClient.get('/predictions/history', { params: { skip, limit } });
+  return res.data;
 };
 
 export const getPredictionById = async (id) => {

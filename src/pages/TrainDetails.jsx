@@ -84,11 +84,11 @@ export default function TrainDetails() {
     );
   }
 
-  // Speed vs Delay chart data from stops
-  const speedDelayData = train.stops.map((s, idx) => ({
+  // Stop delay progression chart data from PostgreSQL schedules
+  const speedDelayData = (train.stops || []).map((s) => ({
     station: `${s.code} (${s.name.split(' ')[0]})`,
-    delay: s.delay,
-    speed: idx === 2 ? 32 : idx === 0 ? 0 : 95 - idx * 2,
+    delay: s.delay || 0,
+    speed: train.maxMps || 110,
   }));
 
   return (
@@ -202,25 +202,25 @@ export default function TrainDetails() {
             </span>
           </div>
           <p className="mt-2 text-xs text-[#64748B]">
-            -2.4% vs 30-day baseline • Recovery phase post-Chengalpattu
+            Based on latest PostgreSQL schedule &amp; ML prediction state
           </p>
         </div>
 
         {/* Card 3: Projected Arrival */}
         <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            {train.destination.code} Projected Arrival
+            {train.destination.code} Scheduled Arrival
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-base font-bold text-[#0B1C30] font-mono">
-              {train.destination.predArr} IST
+              {train.destination.predArr}
             </span>
             <span className="font-mono text-xs font-bold text-[#10B981] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
               {train.recoveryPrediction}
             </span>
           </div>
           <p className="mt-2 text-xs text-[#64748B]">
-            Sched: {train.destination.schedArr} • Predicted arrival variance +4m
+            Sched: {train.destination.schedArr} • Latest variance: {train.delayVariance}
           </p>
         </div>
       </div>
@@ -392,7 +392,7 @@ export default function TrainDetails() {
           </div>
 
           <div className="mt-5 p-3 bg-[#F8FAFC] rounded border border-[#E2E8F0] text-xs text-[#64748B]">
-            <strong className="text-[#0B1C30]">Dispatch Advisory:</strong> Preceding suburban traffic clearance at Tambaram Yard will unlock nominal line speed. 14 min recovery predicted post-Chengalpattu.
+            <strong className="text-[#0B1C30]">Dispatch Advisory:</strong> {train.statusNote || 'Use Simulate AI to compute updated route delay drivers for this train.'}
           </div>
         </div>
       </div>

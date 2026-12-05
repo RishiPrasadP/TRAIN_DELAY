@@ -38,7 +38,7 @@ export default function AnalyticsPage() {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const data = await getAnalyticsData();
+        const data = await getAnalyticsData(timeframe);
         setAnalytics(data);
       } catch (err) {
         setError(err.response?.data?.detail || err.message || 'Unable to load analytics from backend API.');
@@ -47,7 +47,28 @@ export default function AnalyticsPage() {
       }
     };
     fetchAnalytics();
-  }, []);
+  }, [timeframe]);
+
+  const handleExportCsv = () => {
+    if (!analytics?.corridorPerformance) return;
+    const rows = [
+      ['Corridor', 'Punctuality (%)', 'Avg Delay (min)', 'Sample Count'],
+      ...analytics.corridorPerformance.map((c) => [
+        `"${c.corridor}"`,
+        c.punctuality,
+        c.avgDelay,
+        c.volume,
+      ]),
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `railpulse_analytics_${timeframe}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (loading) {
     return (
@@ -119,7 +140,7 @@ export default function AnalyticsPage() {
           </div>
 
           <button
-            onClick={() => alert('Exporting Analytics CSV Report...')}
+            onClick={handleExportCsv}
             className="flex items-center gap-1.5 bg-[#142B4A] hover:bg-[#1E3E62] text-white text-xs font-semibold px-3 py-2 rounded transition-all shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
@@ -285,12 +306,13 @@ export default function AnalyticsPage() {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => alert(`Inspecting segment: ${c.corridor}`)}
+                    <a
+                      href="#/monitoring"
+                      onClick={(e) => { e.preventDefault(); window.location.href = '/monitoring'; }}
                       className="text-[#2563EB] hover:text-[#1D4ED8] font-semibold text-[11px]"
                     >
-                      Audit Flow →
-                    </button>
+                      Inspect Fleet →
+                    </a>
                   </td>
                 </tr>
               ))}

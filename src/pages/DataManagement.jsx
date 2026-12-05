@@ -247,16 +247,24 @@ export default function DataManagement() {
                   <td className="py-3.5 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
-                        onClick={() => alert(`Synchronizing ${ds.id}...`)}
+                        onClick={handleSyncAll}
                         className="bg-white hover:bg-slate-100 text-[#0B1C30] border border-[#CBD5E1] text-[10px] font-semibold px-2 py-1 rounded transition-colors"
                       >
-                        Sync
+                        Refresh
                       </button>
                       <button
-                        onClick={() => alert(`Exporting dump for ${ds.id}...`)}
+                        onClick={() => {
+                          const blob = new Blob([JSON.stringify(ds, null, 2)], { type: 'application/json' });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `${ds.id}.json`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
                         className="bg-[#142B4A] hover:bg-[#1E3E62] text-white text-[10px] font-semibold px-2 py-1 rounded transition-colors"
                       >
-                        Export
+                        Manifest
                       </button>
                     </div>
                   </td>

@@ -36,6 +36,7 @@ import {
   createAlertSubscription,
   deleteAlertSubscription,
   getNotifications,
+  getIntegrationsStatus,
   isAuthenticated
 } from '../services/api';
 
@@ -43,6 +44,7 @@ export default function AlertsPage() {
   const [alerts, setAlerts] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [integrations, setIntegrations] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedFilter, setSelectedFilter] = useState('ALL');
@@ -62,8 +64,13 @@ export default function AlertsPage() {
   const loadAlertsData = async () => {
     setError(null);
     try {
-      const feed = await getAlerts();
+      const [feed, intRes] = await Promise.all([
+        getAlerts(),
+        getIntegrationsStatus().catch(() => null),
+      ]);
       setAlerts(Array.isArray(feed) ? feed : []);
+      if (intRes) setIntegrations(intRes);
+
       if (isAuthenticated()) {
         const [subs, notifs] = await Promise.all([getUserSubscriptions(), getNotifications()]);
         setSubscriptions(Array.isArray(subs) ? subs : []);
@@ -129,21 +136,27 @@ export default function AlertsPage() {
   };
 
   const filteredAlerts = alerts.filter(a => {
+    const cat = (a.category || '').toLowerCase();
     if (selectedFilter === 'ALL') return true;
     if (selectedFilter === 'CRITICAL') return a.severity === 'CRITICAL';
-    if (selectedFilter === 'SIGNALS') return a.category.includes('Interlocking');
-    if (selectedFilter === 'HEADWAY') return a.category.includes('Headway') || a.category.includes('Passenger');
-    if (selectedFilter === 'WEATHER') return a.category.includes('Weather');
+    if (selectedFilter === 'ML') return cat.includes('ml') || cat.includes('forecast');
+    if (selectedFilter === 'SIGNALS') return cat.includes('signal') || cat.includes('interlocking') || cat.includes('congestion');
+    if (selectedFilter === 'WEATHER') return cat.includes('weather') || cat.includes('rain');
     return true;
   });
 
-  const incidentStatsData = [
-    { category: 'Signals', count: 14, color: '#EF4444' },
-    { category: 'Headway', count: 18, color: '#F59E0B' },
-    { category: 'Congestion', count: 12, color: '#3B82F6' },
-    { category: 'Weather', count: 7, color: '#8B5CF6' },
-    { category: 'Mechanical', count: 4, color: '#64748B' },
-  ];
+  // Dynamically compute incident category distribution from live backend alerts
+  const categoryColors = ['#2563EB', '#EF4444', '#F59E0B', '#8B5CF6', '#64748B'];
+  const categoryCounts = alerts.reduce((acc, a) => {
+    const label = (a.category || 'Other').split(' ')[0];
+    acc[label] = (acc[label] || 0) + 1;
+    return acc;
+  }, {});
+  const incidentStatsData = Object.entries(categoryCounts).map(([category, count], idx) => ({
+    category,
+    count,
+    color: categoryColors[idx % categoryColors.length],
+  }));
 
   return (
     <div className="space-y-6">
@@ -354,24 +367,24 @@ export default function AlertsPage() {
               Critical & Severe
             </button>
             <button
-              onClick={() => setSelectedFilter('SIGNALS')}
+              onClick={() => setSelectedFilter('ML')}
               className={`px-3 py-1.5 rounded text-xs font-semibold transition-all ${
-                selectedFilter === 'SIGNALS'
+                selectedFilter === 'ML'
                   ? 'bg-[#2563EB] text-white shadow-xs'
                   : 'bg-white border border-[#CBD5E1] text-[#44474C] hover:bg-slate-50'
               }`}
             >
-              Interlocking & Signals
+              ML Forecasts
             </button>
             <button
-              onClick={() => setSelectedFilter('HEADWAY')}
+              onClick={() => setSelectedFilter('SIGNALS')}
               className={`px-3 py-1.5 rounded text-xs font-semibold transition-all ${
-                selectedFilter === 'HEADWAY'
+                selectedFilter === 'SIGNALS'
                   ? 'bg-[#F59E0B] text-white shadow-xs'
                   : 'bg-white border border-[#CBD5E1] text-[#44474C] hover:bg-slate-50'
               }`}
             >
-              Headway & Congestion
+              Signals &amp; Congestion
             </button>
             <button
               onClick={() => setSelectedFilter('WEATHER')}
@@ -381,13 +394,24 @@ export default function AlertsPage() {
                   : 'bg-white border border-[#CBD5E1] text-[#44474C] hover:bg-slate-50'
               }`}
             >
-              Weather Disruption
+              Weather
             </button>
           </div>
 
           {/* Alert Cards Feed */}
           <div className="space-y-3">
-            {filteredAlerts.map((alert) => (
+            {loading ? (
+              <div className="bg-white rounded border border-[#E2E8F0] p-8 text-center text-xs text-[#64748B]">
+                Loading alerts from PostgreSQL...
+              </div>
+            ) : filteredAlerts.length === 0 ? (
+              <div className="bg-white rounded border border-[#E2E8F0] p-8 text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-[#10B981] mx-auto opacity-80" />
+                <p className="text-xs font-semibold text-[#0B1C30]">No active alerts match this filter</p>
+                <p className="text-xs text-[#64748B]">All monitored trains in this view are within normal threshold.</p>
+              </div>
+            ) : (
+            filteredAlerts.map((alert) => (
               <div
                 key={alert.id}
                 className={`bg-white rounded border p-4 shadow-xs transition-all ${
@@ -476,17 +500,23 @@ export default function AlertsPage() {
                   </div>
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
 
-        {/* Right Column: Incident Distribution & Protocol Audit */}
+        {/* Right Column: Incident Distribution & Integration Status */}
         <div className="lg:col-span-4 space-y-6">
           {/* Incident Distribution Chart */}
           <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30] mb-3">
               Incident Distribution
             </h2>
+            {incidentStatsData.length === 0 ? (
+              <div className="h-48 flex items-center justify-center text-xs text-[#64748B]">
+                No incident metrics recorded yet.
+              </div>
+            ) : (
             <div className="h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={incidentStatsData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
@@ -510,47 +540,62 @@ export default function AlertsPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </div>
 
-          {/* Passenger Alert Gateway Status */}
+          {/* External Integrations & Gateway Status (Live from /api/v1/integrations/status) */}
           <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30]">
-              Passenger Alert Gateway
+              External Gateways &amp; Adapters
             </h2>
             <div className="space-y-2 text-xs">
               <div className="p-2.5 bg-[#F8FAFC] rounded border border-[#E2E8F0] flex items-center justify-between">
-                <span>IRCTC SMS Gateway</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Online (99.8%)</span>
+                <span>Weather Provider Adapter</span>
+                <span className={`font-bold px-2 py-0.5 rounded border ${
+                  integrations?.weather_adapter?.status === 'ONLINE'
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : 'text-amber-700 bg-amber-50 border-amber-200'
+                }`}>
+                  {integrations?.weather_adapter?.status || 'UNAVAILABLE'}
+                </span>
               </div>
               <div className="p-2.5 bg-[#F8FAFC] rounded border border-[#E2E8F0] flex items-center justify-between">
-                <span>Station VDU Display Feed</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Synchronized</span>
+                <span>Live Railway Status Adapter</span>
+                <span className={`font-bold px-2 py-0.5 rounded border ${
+                  integrations?.railway_adapter?.status === 'ONLINE'
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : 'text-amber-700 bg-amber-50 border-amber-200'
+                }`}>
+                  {integrations?.railway_adapter?.status || 'UNAVAILABLE'}
+                </span>
               </div>
               <div className="p-2.5 bg-[#F8FAFC] rounded border border-[#E2E8F0] flex items-center justify-between">
-                <span>UTS Mobile App Push</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Active (42ms)</span>
+                <span>In-App Notification Store</span>
+                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">PostgreSQL Active</span>
               </div>
             </div>
           </div>
 
-          {/* Protocol Audit Trail */}
+          {/* Notification Delivery Log */}
           <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30]">
-              Protocol Audit Trail
+              Recent Notification Log
             </h2>
             <div className="space-y-2.5 text-xs text-[#64748B]">
-              <div className="border-l-2 border-[#2563EB] pl-2.5">
-                <span className="font-mono text-[10px] text-[#94A3B8]">14:31:10 IST</span>
-                <p className="text-[#0B1C30] font-medium">Automatic Loop 2 Clearance Advisory sent for 16127.</p>
-              </div>
-              <div className="border-l-2 border-[#10B981] pl-2.5">
-                <span className="font-mono text-[10px] text-[#94A3B8]">14:28:44 IST</span>
-                <p className="text-[#0B1C30] font-medium">Arakkonam switch point test passed. Speed restriction lifted.</p>
-              </div>
-              <div className="border-l-2 border-[#F59E0B] pl-2.5">
-                <span className="font-mono text-[10px] text-[#94A3B8]">14:15:02 IST</span>
-                <p className="text-[#0B1C30] font-medium">Wet rail PSR 80 advisory broadcast across TBM-CGL section.</p>
-              </div>
+              {notifications.length === 0 ? (
+                <p className="text-xs text-[#64748B]">
+                  {loggedIn ? 'No triggered notifications yet for your subscriptions.' : 'Sign in to view your triggered passenger notification logs.'}
+                </p>
+              ) : (
+                notifications.slice(0, 4).map((n) => (
+                  <div key={n.id} className="border-l-2 border-[#2563EB] pl-2.5">
+                    <span className="font-mono text-[10px] text-[#94A3B8]">
+                      #{n.train_number} • {new Date(n.sent_at).toLocaleString()}
+                    </span>
+                    <p className="text-[#0B1C30] font-medium">{n.title}: {n.message}</p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

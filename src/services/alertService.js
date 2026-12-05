@@ -1,7 +1,7 @@
 import apiClient from './api';
 
-export const getAlerts = async () => {
-  const response = await apiClient.get('/alerts');
+export const getAlerts = async (params = {}) => {
+  const response = await apiClient.get('/alerts', { params });
   return response.data;
 };
 

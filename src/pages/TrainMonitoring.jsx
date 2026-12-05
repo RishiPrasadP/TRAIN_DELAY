@@ -230,75 +230,41 @@ export default function TrainMonitoring() {
         </div>
       </div>
 
-      {/* Interactive Corridor Track Schematic View */}
+      {/* Dynamic Fleet Corridor Summary Strip */}
       <div className="bg-white rounded border border-[#E2E8F0] p-4 shadow-xs">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1C30]">
-              Real-Time Block Interlocking Schematic (MAS – MS – TBM – CGL)
+              PostgreSQL Active Fleet Summary ({trains.length} Trains Loaded)
             </h2>
           </div>
           <span className="text-[10px] font-mono text-[#64748B]">
-            SSI Interlock Refresh: 2.4s
+            Source: /api/v1/trains
           </span>
         </div>
 
-        {/* Graphical track pipeline */}
         <div className="p-3 bg-[#0B192C] rounded-lg text-white">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-2 relative">
-            {/* Track 1 Node: MAS */}
-            <div className="flex flex-col items-center z-10">
-              <span className="text-xs font-black text-[#38BDF8]">MAS</span>
-              <span className="text-[9px] text-[#94A3B8]">Chennai Central</span>
-              <div className="w-4 h-4 rounded-full bg-[#10B981] border-2 border-white mt-1 shadow-sm"></div>
-              <span className="text-[10px] font-mono text-emerald-400 mt-1">Clear Green</span>
-            </div>
-
-            <div className="hidden md:flex flex-1 items-center justify-center relative">
-              <div className="w-full h-1 bg-[#1E3E62]"></div>
-              <div className="absolute bg-[#2563EB] text-white text-[9px] px-2 py-0.5 rounded font-mono flex items-center gap-1">
-                <Train className="w-3 h-3" /> 20607 VB (128 km/h)
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 py-1">
+            {trains.slice(0, 4).map((t) => (
+              <div key={t.id} className="bg-[#142B4A]/80 border border-[#1E3E62] rounded px-3 py-2 flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black text-[#38BDF8] font-mono">#{t.number}</span>
+                  <span className={`text-[10px] font-mono font-bold ${
+                    t.delayMinutes > 15 ? 'text-[#EF4444]' : t.delayMinutes > 2 ? 'text-[#F59E0B]' : 'text-emerald-400'
+                  }`}>
+                    {t.delayVariance}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-white truncate">{t.name}</span>
+                <span className="text-[10px] text-[#94A3B8] font-mono">{t.origin.code} → {t.destination.code}</span>
               </div>
-            </div>
-
-            {/* Track 2 Node: MS */}
-            <div className="flex flex-col items-center z-10">
-              <span className="text-xs font-black text-[#38BDF8]">MS</span>
-              <span className="text-[9px] text-[#94A3B8]">Chennai Egmore</span>
-              <div className="w-4 h-4 rounded-full bg-[#10B981] border-2 border-white mt-1"></div>
-              <span className="text-[10px] font-mono text-emerald-400 mt-1">PF 4/5 Norm</span>
-            </div>
-
-            <div className="hidden md:flex flex-1 items-center justify-center relative">
-              <div className="w-full h-1 bg-[#F59E0B]/60"></div>
-              <div className="absolute bg-[#F59E0B] text-slate-900 text-[9px] font-bold px-2 py-0.5 rounded font-mono flex items-center gap-1">
-                <Train className="w-3 h-3" /> 12637 SF (+18m)
+            ))}
+            {trains.length === 0 && (
+              <div className="col-span-4 text-center text-xs text-[#94A3B8] py-2">
+                {loading ? 'Loading trains from PostgreSQL...' : 'No active train records matched the current filter.'}
               </div>
-            </div>
-
-            {/* Track 3 Node: TBM */}
-            <div className="flex flex-col items-center z-10">
-              <span className="text-xs font-black text-[#F59E0B]">TBM</span>
-              <span className="text-[9px] text-[#94A3B8]">Tambaram</span>
-              <div className="w-4 h-4 rounded-full bg-[#F59E0B] border-2 border-white mt-1"></div>
-              <span className="text-[10px] font-mono text-amber-400 mt-1">Caution Pt 41</span>
-            </div>
-
-            <div className="hidden md:flex flex-1 items-center justify-center relative">
-              <div className="w-full h-1 bg-[#EF4444]/60"></div>
-              <div className="absolute bg-[#EF4444] text-white text-[9px] font-bold px-2 py-0.5 rounded font-mono flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> 16127 Held (+42m)
-              </div>
-            </div>
-
-            {/* Track 4 Node: CGL */}
-            <div className="flex flex-col items-center z-10">
-              <span className="text-xs font-black text-[#EF4444]">CGL</span>
-              <span className="text-[9px] text-[#94A3B8]">Chengalpattu</span>
-              <div className="w-4 h-4 rounded-full bg-[#EF4444] border-2 border-white mt-1"></div>
-              <span className="text-[10px] font-mono text-red-400 mt-1">Interlock Block 3B</span>
-            </div>
+            )}
           </div>
         </div>
       </div>

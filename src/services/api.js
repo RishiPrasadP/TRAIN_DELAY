@@ -38,7 +38,7 @@ apiClient.interceptors.response.use(
 
 // Unified exports from domain services for backward compatibility
 export { login, register, getCurrentUser, logout, getToken, isAuthenticated } from './authService';
-export { getDashboardStats, getAnalyticsData, getDatasets } from './dashboardService';
+export { getDashboardStats, getAnalyticsData, getDatasets, getIntegrationsStatus } from './dashboardService';
 export { getLiveTrains, getTrainDetails, searchRoutes } from './trainService';
 export { getStations } from './stationService';
 export { predictDelay, getPredictionHistory, getPredictionById, getMLHealth, getMLModels } from './predictionService';

@@ -16,14 +16,20 @@ import {
   X
 } from 'lucide-react';
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onClose, mlLatency = '—', activeAlertsCount = 0 }) {
   const navItems = [
     { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Train Monitoring', path: '/monitoring', icon: Train },
     { name: 'AI Delay Predictions', path: '/predict', icon: BrainCircuit },
     { name: 'Prediction History', path: '/history', icon: History },
     { name: 'Train Details', path: '/trains/12637', icon: Route },
-    { name: 'Alerts & Notifications', path: '/alerts', icon: BellRing, badge: '4', badgeColor: 'bg-[#EF4444]' },
+    {
+      name: 'Alerts & Notifications',
+      path: '/alerts',
+      icon: BellRing,
+      badge: activeAlertsCount > 0 ? String(activeAlertsCount) : null,
+      badgeColor: 'bg-[#EF4444]'
+    },
     { name: 'Analytics', path: '/analytics', icon: LineChart },
     { name: 'Data Management', path: '/data-management', icon: Database },
   ];
@@ -75,7 +81,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <span className="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
                 <span className="text-xs font-semibold text-[#d3e4ff] tracking-tight">MAS CORE SEC-1</span>
               </div>
-              <span className="font-mono text-xs font-bold text-[#b3d1fd]">42ms</span>
+              <span className="font-mono text-xs font-bold text-[#b3d1fd]">{mlLatency}</span>
             </div>
           </div>
 

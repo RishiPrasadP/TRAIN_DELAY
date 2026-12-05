@@ -250,7 +250,7 @@ export default function Dashboard() {
                   Fleet Punctuality Breakdown
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  Punctuality distribution for 142 rakes
+                  Punctuality distribution for {stats.activeRakes ?? stats.totalMonitored ?? 0} monitored trains
                 </p>
               </div>
             </div>
@@ -319,7 +319,7 @@ export default function Dashboard() {
             to="/monitoring"
             className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 self-start sm:self-auto"
           >
-            <span>View Full Fleet (142 Rakes)</span>
+            <span>View Full Fleet ({stats.activeRakes ?? stats.totalMonitored ?? 0} Trains)</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>

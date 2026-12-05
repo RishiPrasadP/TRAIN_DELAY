@@ -7,6 +7,7 @@ from app.repositories.train_repo import train_repo
 from app.repositories.station_repo import station_repo
 from app.services.train_service import train_service
 from app.models.prediction import Prediction
+from app.models.historical_delay import HistoricalDelay
 from app.api.deps import get_current_active_admin
 from app.models.user import User
 
@@ -36,21 +37,36 @@ def list_trains(
         train_type=type,
         station_id=station_id
     )
-    if status and status != "All":
-        filtered = []
-        for t in trains:
-            latest_pred = (
-                db.query(Prediction)
-                .filter(Prediction.train_id == t.id)
-                .order_by(Prediction.created_at.desc())
-                .first()
-            )
-            delay = float(latest_pred.predicted_arrival_delay_minutes) if latest_pred else 0.0
-            t_status = "Severely Delayed" if delay > 15 else ("Delayed" if delay > 2 else "On-Time")
-            if t_status == status:
-                filtered.append(t)
-        return filtered
-    return trains
+    enriched: List[TrainOut] = []
+    for t in trains:
+        latest_pred = (
+            db.query(Prediction)
+            .filter(Prediction.train_id == t.id)
+            .order_by(Prediction.created_at.desc())
+            .first()
+        )
+        latest_hist = None if latest_pred else (
+            db.query(HistoricalDelay)
+            .filter(HistoricalDelay.train_id == t.id)
+            .order_by(HistoricalDelay.created_at.desc())
+            .first()
+        )
+        if latest_pred is not None:
+            delay = round(float(latest_pred.predicted_arrival_delay_minutes), 1)
+        elif latest_hist is not None:
+            delay = round(float(latest_hist.arrival_delay_minutes), 1)
+        else:
+            delay = 0.0
+
+        t_status = "Severely Delayed" if delay > 15 else ("Delayed" if delay > 2 else "On-Time")
+        if status and status != "All" and t_status != status:
+            continue
+
+        item = TrainOut.model_validate(t)
+        item.latest_delay_minutes = delay
+        item.latest_status = t_status
+        enriched.append(item)
+    return enriched
 
 @router.get("/{train_number}", response_model=TrainDetailOut, summary="Get full train details, timeline, and current section block")
 def get_train(train_number: str, db: Session = Depends(get_db)):
